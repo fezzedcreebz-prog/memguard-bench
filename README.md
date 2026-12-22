@@ -56,7 +56,7 @@ Full visualizations: [Figure 1 (Layer 1)](./results/layer1_pareto_test.png) · [
 
 ## Quick Start & Zero-Cost Offline Reproduction
 
-Requires **Node.js >= 20**. No API key is needed to verify the dataset, run all unit/mock tests, recompute statistics, or regenerate charts from the frozen results:
+Requires **Node.js >= 20**. Clone the companion reference system [`trna-memory`](https://github.com/fezzedcreebz-prog/trna-memory) as a sibling directory (`../trna-memory`, or set `TRNA_MEMORY_SRC=/path/to/trna-memory/src`). No API key is needed to verify the dataset, run all unit/mock tests, recompute statistics, or regenerate charts from the frozen results:
 
 ```bash
 # 1. Install locked dependencies

@@ -14,10 +14,16 @@ jobs:
         node-version: [20, 22]
 
     runs-on: ${{ matrix.os }}
+    env:
+      TRNA_MEMORY_SRC: ${{ runner.temp }}/trna-memory/src
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Checkout companion trna-memory (read-only)
+        shell: bash
+        run: git clone --depth 1 https://github.com/fezzedcreebz-prog/trna-memory.git "$RUNNER_TEMP/trna-memory"
 
       - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4

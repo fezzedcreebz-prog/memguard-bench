@@ -31,7 +31,7 @@
 
 ## 一键零成本离线复现（Node.js >= 20）
 
-无需任何 API Key 即可离线复现机械门禁、全套单测、聚类统计检验、人工盲审一致率与三张高清主图：
+需 **Node.js >= 20**，并将联动参考仓 [`trna-memory`](https://github.com/fezzedcreebz-prog/trna-memory) 克隆至同级目录（`../trna-memory`，或通过环境变量 `TRNA_MEMORY_SRC` 指定其 `src` 路径）。无需任何 API Key 即可离线复现机械门禁、全套单测、聚类统计检验、人工盲审一致率与三张高清主图：
 
 ```bash
 npm ci
