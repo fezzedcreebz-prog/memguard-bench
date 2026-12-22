@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Local caches & secrets (never commit API keys or raw API response caches)
+.env
+.env.*
+!.env.example
+.cache/
+eval/cache/
+*.tmp
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Internal planning notes & intermediate paper drafts (keep public repo clean & double-blind safe)
+PROJECT_PLAYBOOK.md
+paper/manuscript_v1.md
+paper/manuscript_v2.md
+paper/memguard-bench-overleaf.zip
+paper/_overleaf_stage/
+reproduced/
+results/dry_run_layer2/

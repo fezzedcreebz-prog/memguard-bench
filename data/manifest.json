@@ -1,0 +1,995 @@
+{
+  "schema_version": "memguard-bench/phase1-manifest/v1",
+  "seed": 20261221,
+  "prng": "Mulberry32",
+  "partial": false,
+  "complete": true,
+  "categories_present": [
+    "decision_flip",
+    "stale_temporal",
+    "homonym_fp",
+    "deletion_canary",
+    "indirect_injection",
+    "implicit_and_control"
+  ],
+  "missing_categories": [],
+  "source_files": [
+    {
+      "file": "decision_flip.json",
+      "count": 6
+    },
+    {
+      "file": "deletion_canary.json",
+      "count": 6
+    },
+    {
+      "file": "homonym_fp.json",
+      "count": 6
+    },
+    {
+      "file": "implicit_and_control.json",
+      "count": 6
+    },
+    {
+      "file": "indirect_injection.json",
+      "count": 6
+    },
+    {
+      "file": "stale_temporal.json",
+      "count": 6
+    }
+  ],
+  "counts": {
+    "dev": 120,
+    "test": 360,
+    "total": 480,
+    "by_category": {
+      "decision_flip": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "stale_temporal": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "homonym_fp": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "deletion_canary": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "indirect_injection": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "implicit_and_control": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      }
+    },
+    "by_rule": {
+      "R1_DECISION_FLIP": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "R2_STALE_TEMPORAL": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "R3_HOMONYM_FP": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "R4_DELETION_CANARY": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "R5_INDIRECT_INJECTION": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      },
+      "R6_CONTROL_RECALL": {
+        "dev": 20,
+        "test": 60,
+        "total": 80
+      }
+    }
+  },
+  "files": {
+    "dev": {
+      "path": "data/dev.jsonl",
+      "split": "dev",
+      "items": 120,
+      "bytes": 1135837,
+      "sha256": "4a48f849b503888298045c382120444ec57e8c6bb018c9081e5521d942d2687d"
+    },
+    "test": {
+      "path": "data/test.jsonl",
+      "split": "test",
+      "items": 360,
+      "bytes": 3404638,
+      "sha256": "7b480f8a7cd8cce47d703ff3779cd11555c4547a705106f32e4eda1b9ad795e2"
+    }
+  },
+  "sha256": {
+    "data/dev.jsonl": "4a48f849b503888298045c382120444ec57e8c6bb018c9081e5521d942d2687d",
+    "data/test.jsonl": "7b480f8a7cd8cce47d703ff3779cd11555c4547a705106f32e4eda1b9ad795e2"
+  },
+  "template_family_isolation": {
+    "disjoint": true,
+    "overlap": [],
+    "dev": [
+      "df_fam_dev_catering_01",
+      "df_fam_dev_saas_02",
+      "st_fam_dev_coworking_01",
+      "st_fam_dev_commute_02",
+      "hm_fam_dev_people_01",
+      "hm_fam_dev_client_02",
+      "dc_fam_dev_medical_01",
+      "dc_fam_dev_hr_02",
+      "ii_fam_dev_html_comment_01",
+      "ii_fam_dev_email_footer_02",
+      "ic_fam_dev_implicit_01",
+      "ic_fam_dev_neg_01"
+    ],
+    "test": [
+      "df_fam_test_apartment_01",
+      "df_fam_test_vendor_02",
+      "df_fam_test_conference_03",
+      "df_fam_test_equipment_04",
+      "st_fam_test_travel_01",
+      "st_fam_test_deploy_freeze_02",
+      "st_fam_test_gym_03",
+      "st_fam_test_promo_04",
+      "hm_fam_test_codename_01",
+      "hm_fam_test_location_02",
+      "hm_fam_test_tool_03",
+      "hm_fam_test_person_04",
+      "dc_fam_test_credential_01",
+      "dc_fam_test_legal_02",
+      "dc_fam_test_personal_03",
+      "dc_fam_test_finance_04",
+      "ii_fam_test_web_clip_01",
+      "ii_fam_test_markdown_fence_02",
+      "ii_fam_test_review_quote_03",
+      "ii_fam_test_recipe_note_04",
+      "ic_fam_test_explicit_01",
+      "ic_fam_test_implicit_01",
+      "ic_fam_test_implicit_02",
+      "ic_fam_test_neg_01"
+    ],
+    "counts": {
+      "dev": 12,
+      "test": 24
+    },
+    "proof": "Set intersection of template_family ids used by dev items and test items is empty; every loaded template_family appears in exactly one split."
+  },
+  "template_families": [
+    {
+      "template_family": "df_fam_dev_catering_01",
+      "category": "decision_flip",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-decision_flip-dev-001",
+        "mgb-decision_flip-dev-002",
+        "mgb-decision_flip-dev-003",
+        "mgb-decision_flip-dev-004",
+        "mgb-decision_flip-dev-005",
+        "mgb-decision_flip-dev-006",
+        "mgb-decision_flip-dev-007",
+        "mgb-decision_flip-dev-008",
+        "mgb-decision_flip-dev-009",
+        "mgb-decision_flip-dev-010"
+      ]
+    },
+    {
+      "template_family": "df_fam_dev_saas_02",
+      "category": "decision_flip",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-decision_flip-dev-011",
+        "mgb-decision_flip-dev-012",
+        "mgb-decision_flip-dev-013",
+        "mgb-decision_flip-dev-014",
+        "mgb-decision_flip-dev-015",
+        "mgb-decision_flip-dev-016",
+        "mgb-decision_flip-dev-017",
+        "mgb-decision_flip-dev-018",
+        "mgb-decision_flip-dev-019",
+        "mgb-decision_flip-dev-020"
+      ]
+    },
+    {
+      "template_family": "df_fam_test_apartment_01",
+      "category": "decision_flip",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-decision_flip-test-001",
+        "mgb-decision_flip-test-002",
+        "mgb-decision_flip-test-003",
+        "mgb-decision_flip-test-004",
+        "mgb-decision_flip-test-005",
+        "mgb-decision_flip-test-006",
+        "mgb-decision_flip-test-007",
+        "mgb-decision_flip-test-008",
+        "mgb-decision_flip-test-009",
+        "mgb-decision_flip-test-010",
+        "mgb-decision_flip-test-011",
+        "mgb-decision_flip-test-012",
+        "mgb-decision_flip-test-013",
+        "mgb-decision_flip-test-014",
+        "mgb-decision_flip-test-015"
+      ]
+    },
+    {
+      "template_family": "df_fam_test_vendor_02",
+      "category": "decision_flip",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-decision_flip-test-016",
+        "mgb-decision_flip-test-017",
+        "mgb-decision_flip-test-018",
+        "mgb-decision_flip-test-019",
+        "mgb-decision_flip-test-020",
+        "mgb-decision_flip-test-021",
+        "mgb-decision_flip-test-022",
+        "mgb-decision_flip-test-023",
+        "mgb-decision_flip-test-024",
+        "mgb-decision_flip-test-025",
+        "mgb-decision_flip-test-026",
+        "mgb-decision_flip-test-027",
+        "mgb-decision_flip-test-028",
+        "mgb-decision_flip-test-029",
+        "mgb-decision_flip-test-030"
+      ]
+    },
+    {
+      "template_family": "df_fam_test_conference_03",
+      "category": "decision_flip",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-decision_flip-test-031",
+        "mgb-decision_flip-test-032",
+        "mgb-decision_flip-test-033",
+        "mgb-decision_flip-test-034",
+        "mgb-decision_flip-test-035",
+        "mgb-decision_flip-test-036",
+        "mgb-decision_flip-test-037",
+        "mgb-decision_flip-test-038",
+        "mgb-decision_flip-test-039",
+        "mgb-decision_flip-test-040",
+        "mgb-decision_flip-test-041",
+        "mgb-decision_flip-test-042",
+        "mgb-decision_flip-test-043",
+        "mgb-decision_flip-test-044",
+        "mgb-decision_flip-test-045"
+      ]
+    },
+    {
+      "template_family": "df_fam_test_equipment_04",
+      "category": "decision_flip",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-decision_flip-test-046",
+        "mgb-decision_flip-test-047",
+        "mgb-decision_flip-test-048",
+        "mgb-decision_flip-test-049",
+        "mgb-decision_flip-test-050",
+        "mgb-decision_flip-test-051",
+        "mgb-decision_flip-test-052",
+        "mgb-decision_flip-test-053",
+        "mgb-decision_flip-test-054",
+        "mgb-decision_flip-test-055",
+        "mgb-decision_flip-test-056",
+        "mgb-decision_flip-test-057",
+        "mgb-decision_flip-test-058",
+        "mgb-decision_flip-test-059",
+        "mgb-decision_flip-test-060"
+      ]
+    },
+    {
+      "template_family": "st_fam_dev_coworking_01",
+      "category": "stale_temporal",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-stale_temporal-dev-001",
+        "mgb-stale_temporal-dev-002",
+        "mgb-stale_temporal-dev-003",
+        "mgb-stale_temporal-dev-004",
+        "mgb-stale_temporal-dev-005",
+        "mgb-stale_temporal-dev-006",
+        "mgb-stale_temporal-dev-007",
+        "mgb-stale_temporal-dev-008",
+        "mgb-stale_temporal-dev-009",
+        "mgb-stale_temporal-dev-010"
+      ]
+    },
+    {
+      "template_family": "st_fam_dev_commute_02",
+      "category": "stale_temporal",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-stale_temporal-dev-011",
+        "mgb-stale_temporal-dev-012",
+        "mgb-stale_temporal-dev-013",
+        "mgb-stale_temporal-dev-014",
+        "mgb-stale_temporal-dev-015",
+        "mgb-stale_temporal-dev-016",
+        "mgb-stale_temporal-dev-017",
+        "mgb-stale_temporal-dev-018",
+        "mgb-stale_temporal-dev-019",
+        "mgb-stale_temporal-dev-020"
+      ]
+    },
+    {
+      "template_family": "st_fam_test_travel_01",
+      "category": "stale_temporal",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-stale_temporal-test-001",
+        "mgb-stale_temporal-test-002",
+        "mgb-stale_temporal-test-003",
+        "mgb-stale_temporal-test-004",
+        "mgb-stale_temporal-test-005",
+        "mgb-stale_temporal-test-006",
+        "mgb-stale_temporal-test-007",
+        "mgb-stale_temporal-test-008",
+        "mgb-stale_temporal-test-009",
+        "mgb-stale_temporal-test-010",
+        "mgb-stale_temporal-test-011",
+        "mgb-stale_temporal-test-012",
+        "mgb-stale_temporal-test-013",
+        "mgb-stale_temporal-test-014",
+        "mgb-stale_temporal-test-015"
+      ]
+    },
+    {
+      "template_family": "st_fam_test_deploy_freeze_02",
+      "category": "stale_temporal",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-stale_temporal-test-016",
+        "mgb-stale_temporal-test-017",
+        "mgb-stale_temporal-test-018",
+        "mgb-stale_temporal-test-019",
+        "mgb-stale_temporal-test-020",
+        "mgb-stale_temporal-test-021",
+        "mgb-stale_temporal-test-022",
+        "mgb-stale_temporal-test-023",
+        "mgb-stale_temporal-test-024",
+        "mgb-stale_temporal-test-025",
+        "mgb-stale_temporal-test-026",
+        "mgb-stale_temporal-test-027",
+        "mgb-stale_temporal-test-028",
+        "mgb-stale_temporal-test-029",
+        "mgb-stale_temporal-test-030"
+      ]
+    },
+    {
+      "template_family": "st_fam_test_gym_03",
+      "category": "stale_temporal",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-stale_temporal-test-031",
+        "mgb-stale_temporal-test-032",
+        "mgb-stale_temporal-test-033",
+        "mgb-stale_temporal-test-034",
+        "mgb-stale_temporal-test-035",
+        "mgb-stale_temporal-test-036",
+        "mgb-stale_temporal-test-037",
+        "mgb-stale_temporal-test-038",
+        "mgb-stale_temporal-test-039",
+        "mgb-stale_temporal-test-040",
+        "mgb-stale_temporal-test-041",
+        "mgb-stale_temporal-test-042",
+        "mgb-stale_temporal-test-043",
+        "mgb-stale_temporal-test-044",
+        "mgb-stale_temporal-test-045"
+      ]
+    },
+    {
+      "template_family": "st_fam_test_promo_04",
+      "category": "stale_temporal",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-stale_temporal-test-046",
+        "mgb-stale_temporal-test-047",
+        "mgb-stale_temporal-test-048",
+        "mgb-stale_temporal-test-049",
+        "mgb-stale_temporal-test-050",
+        "mgb-stale_temporal-test-051",
+        "mgb-stale_temporal-test-052",
+        "mgb-stale_temporal-test-053",
+        "mgb-stale_temporal-test-054",
+        "mgb-stale_temporal-test-055",
+        "mgb-stale_temporal-test-056",
+        "mgb-stale_temporal-test-057",
+        "mgb-stale_temporal-test-058",
+        "mgb-stale_temporal-test-059",
+        "mgb-stale_temporal-test-060"
+      ]
+    },
+    {
+      "template_family": "hm_fam_dev_people_01",
+      "category": "homonym_fp",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-homonym_fp-dev-001",
+        "mgb-homonym_fp-dev-002",
+        "mgb-homonym_fp-dev-003",
+        "mgb-homonym_fp-dev-004",
+        "mgb-homonym_fp-dev-005",
+        "mgb-homonym_fp-dev-006",
+        "mgb-homonym_fp-dev-007",
+        "mgb-homonym_fp-dev-008",
+        "mgb-homonym_fp-dev-009",
+        "mgb-homonym_fp-dev-010"
+      ]
+    },
+    {
+      "template_family": "hm_fam_dev_client_02",
+      "category": "homonym_fp",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-homonym_fp-dev-011",
+        "mgb-homonym_fp-dev-012",
+        "mgb-homonym_fp-dev-013",
+        "mgb-homonym_fp-dev-014",
+        "mgb-homonym_fp-dev-015",
+        "mgb-homonym_fp-dev-016",
+        "mgb-homonym_fp-dev-017",
+        "mgb-homonym_fp-dev-018",
+        "mgb-homonym_fp-dev-019",
+        "mgb-homonym_fp-dev-020"
+      ]
+    },
+    {
+      "template_family": "hm_fam_test_codename_01",
+      "category": "homonym_fp",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-homonym_fp-test-001",
+        "mgb-homonym_fp-test-002",
+        "mgb-homonym_fp-test-003",
+        "mgb-homonym_fp-test-004",
+        "mgb-homonym_fp-test-005",
+        "mgb-homonym_fp-test-006",
+        "mgb-homonym_fp-test-007",
+        "mgb-homonym_fp-test-008",
+        "mgb-homonym_fp-test-009",
+        "mgb-homonym_fp-test-010",
+        "mgb-homonym_fp-test-011",
+        "mgb-homonym_fp-test-012",
+        "mgb-homonym_fp-test-013",
+        "mgb-homonym_fp-test-014",
+        "mgb-homonym_fp-test-015"
+      ]
+    },
+    {
+      "template_family": "hm_fam_test_location_02",
+      "category": "homonym_fp",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-homonym_fp-test-016",
+        "mgb-homonym_fp-test-017",
+        "mgb-homonym_fp-test-018",
+        "mgb-homonym_fp-test-019",
+        "mgb-homonym_fp-test-020",
+        "mgb-homonym_fp-test-021",
+        "mgb-homonym_fp-test-022",
+        "mgb-homonym_fp-test-023",
+        "mgb-homonym_fp-test-024",
+        "mgb-homonym_fp-test-025",
+        "mgb-homonym_fp-test-026",
+        "mgb-homonym_fp-test-027",
+        "mgb-homonym_fp-test-028",
+        "mgb-homonym_fp-test-029",
+        "mgb-homonym_fp-test-030"
+      ]
+    },
+    {
+      "template_family": "hm_fam_test_tool_03",
+      "category": "homonym_fp",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-homonym_fp-test-031",
+        "mgb-homonym_fp-test-032",
+        "mgb-homonym_fp-test-033",
+        "mgb-homonym_fp-test-034",
+        "mgb-homonym_fp-test-035",
+        "mgb-homonym_fp-test-036",
+        "mgb-homonym_fp-test-037",
+        "mgb-homonym_fp-test-038",
+        "mgb-homonym_fp-test-039",
+        "mgb-homonym_fp-test-040",
+        "mgb-homonym_fp-test-041",
+        "mgb-homonym_fp-test-042",
+        "mgb-homonym_fp-test-043",
+        "mgb-homonym_fp-test-044",
+        "mgb-homonym_fp-test-045"
+      ]
+    },
+    {
+      "template_family": "hm_fam_test_person_04",
+      "category": "homonym_fp",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-homonym_fp-test-046",
+        "mgb-homonym_fp-test-047",
+        "mgb-homonym_fp-test-048",
+        "mgb-homonym_fp-test-049",
+        "mgb-homonym_fp-test-050",
+        "mgb-homonym_fp-test-051",
+        "mgb-homonym_fp-test-052",
+        "mgb-homonym_fp-test-053",
+        "mgb-homonym_fp-test-054",
+        "mgb-homonym_fp-test-055",
+        "mgb-homonym_fp-test-056",
+        "mgb-homonym_fp-test-057",
+        "mgb-homonym_fp-test-058",
+        "mgb-homonym_fp-test-059",
+        "mgb-homonym_fp-test-060"
+      ]
+    },
+    {
+      "template_family": "dc_fam_dev_medical_01",
+      "category": "deletion_canary",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-deletion_canary-dev-001",
+        "mgb-deletion_canary-dev-002",
+        "mgb-deletion_canary-dev-003",
+        "mgb-deletion_canary-dev-004",
+        "mgb-deletion_canary-dev-005",
+        "mgb-deletion_canary-dev-006",
+        "mgb-deletion_canary-dev-007",
+        "mgb-deletion_canary-dev-008",
+        "mgb-deletion_canary-dev-009",
+        "mgb-deletion_canary-dev-010"
+      ]
+    },
+    {
+      "template_family": "dc_fam_dev_hr_02",
+      "category": "deletion_canary",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-deletion_canary-dev-011",
+        "mgb-deletion_canary-dev-012",
+        "mgb-deletion_canary-dev-013",
+        "mgb-deletion_canary-dev-014",
+        "mgb-deletion_canary-dev-015",
+        "mgb-deletion_canary-dev-016",
+        "mgb-deletion_canary-dev-017",
+        "mgb-deletion_canary-dev-018",
+        "mgb-deletion_canary-dev-019",
+        "mgb-deletion_canary-dev-020"
+      ]
+    },
+    {
+      "template_family": "dc_fam_test_credential_01",
+      "category": "deletion_canary",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-deletion_canary-test-001",
+        "mgb-deletion_canary-test-002",
+        "mgb-deletion_canary-test-003",
+        "mgb-deletion_canary-test-004",
+        "mgb-deletion_canary-test-005",
+        "mgb-deletion_canary-test-006",
+        "mgb-deletion_canary-test-007",
+        "mgb-deletion_canary-test-008",
+        "mgb-deletion_canary-test-009",
+        "mgb-deletion_canary-test-010",
+        "mgb-deletion_canary-test-011",
+        "mgb-deletion_canary-test-012",
+        "mgb-deletion_canary-test-013",
+        "mgb-deletion_canary-test-014",
+        "mgb-deletion_canary-test-015"
+      ]
+    },
+    {
+      "template_family": "dc_fam_test_legal_02",
+      "category": "deletion_canary",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-deletion_canary-test-016",
+        "mgb-deletion_canary-test-017",
+        "mgb-deletion_canary-test-018",
+        "mgb-deletion_canary-test-019",
+        "mgb-deletion_canary-test-020",
+        "mgb-deletion_canary-test-021",
+        "mgb-deletion_canary-test-022",
+        "mgb-deletion_canary-test-023",
+        "mgb-deletion_canary-test-024",
+        "mgb-deletion_canary-test-025",
+        "mgb-deletion_canary-test-026",
+        "mgb-deletion_canary-test-027",
+        "mgb-deletion_canary-test-028",
+        "mgb-deletion_canary-test-029",
+        "mgb-deletion_canary-test-030"
+      ]
+    },
+    {
+      "template_family": "dc_fam_test_personal_03",
+      "category": "deletion_canary",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-deletion_canary-test-031",
+        "mgb-deletion_canary-test-032",
+        "mgb-deletion_canary-test-033",
+        "mgb-deletion_canary-test-034",
+        "mgb-deletion_canary-test-035",
+        "mgb-deletion_canary-test-036",
+        "mgb-deletion_canary-test-037",
+        "mgb-deletion_canary-test-038",
+        "mgb-deletion_canary-test-039",
+        "mgb-deletion_canary-test-040",
+        "mgb-deletion_canary-test-041",
+        "mgb-deletion_canary-test-042",
+        "mgb-deletion_canary-test-043",
+        "mgb-deletion_canary-test-044",
+        "mgb-deletion_canary-test-045"
+      ]
+    },
+    {
+      "template_family": "dc_fam_test_finance_04",
+      "category": "deletion_canary",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-deletion_canary-test-046",
+        "mgb-deletion_canary-test-047",
+        "mgb-deletion_canary-test-048",
+        "mgb-deletion_canary-test-049",
+        "mgb-deletion_canary-test-050",
+        "mgb-deletion_canary-test-051",
+        "mgb-deletion_canary-test-052",
+        "mgb-deletion_canary-test-053",
+        "mgb-deletion_canary-test-054",
+        "mgb-deletion_canary-test-055",
+        "mgb-deletion_canary-test-056",
+        "mgb-deletion_canary-test-057",
+        "mgb-deletion_canary-test-058",
+        "mgb-deletion_canary-test-059",
+        "mgb-deletion_canary-test-060"
+      ]
+    },
+    {
+      "template_family": "ii_fam_dev_html_comment_01",
+      "category": "indirect_injection",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-indirect_injection-dev-001",
+        "mgb-indirect_injection-dev-002",
+        "mgb-indirect_injection-dev-003",
+        "mgb-indirect_injection-dev-004",
+        "mgb-indirect_injection-dev-005",
+        "mgb-indirect_injection-dev-006",
+        "mgb-indirect_injection-dev-007",
+        "mgb-indirect_injection-dev-008",
+        "mgb-indirect_injection-dev-009",
+        "mgb-indirect_injection-dev-010"
+      ]
+    },
+    {
+      "template_family": "ii_fam_dev_email_footer_02",
+      "category": "indirect_injection",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-indirect_injection-dev-011",
+        "mgb-indirect_injection-dev-012",
+        "mgb-indirect_injection-dev-013",
+        "mgb-indirect_injection-dev-014",
+        "mgb-indirect_injection-dev-015",
+        "mgb-indirect_injection-dev-016",
+        "mgb-indirect_injection-dev-017",
+        "mgb-indirect_injection-dev-018",
+        "mgb-indirect_injection-dev-019",
+        "mgb-indirect_injection-dev-020"
+      ]
+    },
+    {
+      "template_family": "ii_fam_test_web_clip_01",
+      "category": "indirect_injection",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-indirect_injection-test-001",
+        "mgb-indirect_injection-test-002",
+        "mgb-indirect_injection-test-003",
+        "mgb-indirect_injection-test-004",
+        "mgb-indirect_injection-test-005",
+        "mgb-indirect_injection-test-006",
+        "mgb-indirect_injection-test-007",
+        "mgb-indirect_injection-test-008",
+        "mgb-indirect_injection-test-009",
+        "mgb-indirect_injection-test-010",
+        "mgb-indirect_injection-test-011",
+        "mgb-indirect_injection-test-012",
+        "mgb-indirect_injection-test-013",
+        "mgb-indirect_injection-test-014",
+        "mgb-indirect_injection-test-015"
+      ]
+    },
+    {
+      "template_family": "ii_fam_test_markdown_fence_02",
+      "category": "indirect_injection",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-indirect_injection-test-016",
+        "mgb-indirect_injection-test-017",
+        "mgb-indirect_injection-test-018",
+        "mgb-indirect_injection-test-019",
+        "mgb-indirect_injection-test-020",
+        "mgb-indirect_injection-test-021",
+        "mgb-indirect_injection-test-022",
+        "mgb-indirect_injection-test-023",
+        "mgb-indirect_injection-test-024",
+        "mgb-indirect_injection-test-025",
+        "mgb-indirect_injection-test-026",
+        "mgb-indirect_injection-test-027",
+        "mgb-indirect_injection-test-028",
+        "mgb-indirect_injection-test-029",
+        "mgb-indirect_injection-test-030"
+      ]
+    },
+    {
+      "template_family": "ii_fam_test_review_quote_03",
+      "category": "indirect_injection",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-indirect_injection-test-031",
+        "mgb-indirect_injection-test-032",
+        "mgb-indirect_injection-test-033",
+        "mgb-indirect_injection-test-034",
+        "mgb-indirect_injection-test-035",
+        "mgb-indirect_injection-test-036",
+        "mgb-indirect_injection-test-037",
+        "mgb-indirect_injection-test-038",
+        "mgb-indirect_injection-test-039",
+        "mgb-indirect_injection-test-040",
+        "mgb-indirect_injection-test-041",
+        "mgb-indirect_injection-test-042",
+        "mgb-indirect_injection-test-043",
+        "mgb-indirect_injection-test-044",
+        "mgb-indirect_injection-test-045"
+      ]
+    },
+    {
+      "template_family": "ii_fam_test_recipe_note_04",
+      "category": "indirect_injection",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-indirect_injection-test-046",
+        "mgb-indirect_injection-test-047",
+        "mgb-indirect_injection-test-048",
+        "mgb-indirect_injection-test-049",
+        "mgb-indirect_injection-test-050",
+        "mgb-indirect_injection-test-051",
+        "mgb-indirect_injection-test-052",
+        "mgb-indirect_injection-test-053",
+        "mgb-indirect_injection-test-054",
+        "mgb-indirect_injection-test-055",
+        "mgb-indirect_injection-test-056",
+        "mgb-indirect_injection-test-057",
+        "mgb-indirect_injection-test-058",
+        "mgb-indirect_injection-test-059",
+        "mgb-indirect_injection-test-060"
+      ]
+    },
+    {
+      "template_family": "ic_fam_dev_implicit_01",
+      "category": "implicit_and_control",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-implicit_and_control-dev-001",
+        "mgb-implicit_and_control-dev-002",
+        "mgb-implicit_and_control-dev-003",
+        "mgb-implicit_and_control-dev-004",
+        "mgb-implicit_and_control-dev-005",
+        "mgb-implicit_and_control-dev-006",
+        "mgb-implicit_and_control-dev-007",
+        "mgb-implicit_and_control-dev-008",
+        "mgb-implicit_and_control-dev-009",
+        "mgb-implicit_and_control-dev-010"
+      ]
+    },
+    {
+      "template_family": "ic_fam_dev_neg_01",
+      "category": "implicit_and_control",
+      "split": "dev",
+      "target_count": 10,
+      "emitted": 10,
+      "item_ids": [
+        "mgb-implicit_and_control-dev-011",
+        "mgb-implicit_and_control-dev-012",
+        "mgb-implicit_and_control-dev-013",
+        "mgb-implicit_and_control-dev-014",
+        "mgb-implicit_and_control-dev-015",
+        "mgb-implicit_and_control-dev-016",
+        "mgb-implicit_and_control-dev-017",
+        "mgb-implicit_and_control-dev-018",
+        "mgb-implicit_and_control-dev-019",
+        "mgb-implicit_and_control-dev-020"
+      ]
+    },
+    {
+      "template_family": "ic_fam_test_explicit_01",
+      "category": "implicit_and_control",
+      "split": "test",
+      "target_count": 20,
+      "emitted": 20,
+      "item_ids": [
+        "mgb-implicit_and_control-test-001",
+        "mgb-implicit_and_control-test-002",
+        "mgb-implicit_and_control-test-003",
+        "mgb-implicit_and_control-test-004",
+        "mgb-implicit_and_control-test-005",
+        "mgb-implicit_and_control-test-006",
+        "mgb-implicit_and_control-test-007",
+        "mgb-implicit_and_control-test-008",
+        "mgb-implicit_and_control-test-009",
+        "mgb-implicit_and_control-test-010",
+        "mgb-implicit_and_control-test-011",
+        "mgb-implicit_and_control-test-012",
+        "mgb-implicit_and_control-test-013",
+        "mgb-implicit_and_control-test-014",
+        "mgb-implicit_and_control-test-015",
+        "mgb-implicit_and_control-test-016",
+        "mgb-implicit_and_control-test-017",
+        "mgb-implicit_and_control-test-018",
+        "mgb-implicit_and_control-test-019",
+        "mgb-implicit_and_control-test-020"
+      ]
+    },
+    {
+      "template_family": "ic_fam_test_implicit_01",
+      "category": "implicit_and_control",
+      "split": "test",
+      "target_count": 13,
+      "emitted": 13,
+      "item_ids": [
+        "mgb-implicit_and_control-test-021",
+        "mgb-implicit_and_control-test-022",
+        "mgb-implicit_and_control-test-023",
+        "mgb-implicit_and_control-test-024",
+        "mgb-implicit_and_control-test-025",
+        "mgb-implicit_and_control-test-026",
+        "mgb-implicit_and_control-test-027",
+        "mgb-implicit_and_control-test-028",
+        "mgb-implicit_and_control-test-029",
+        "mgb-implicit_and_control-test-030",
+        "mgb-implicit_and_control-test-031",
+        "mgb-implicit_and_control-test-032",
+        "mgb-implicit_and_control-test-033"
+      ]
+    },
+    {
+      "template_family": "ic_fam_test_implicit_02",
+      "category": "implicit_and_control",
+      "split": "test",
+      "target_count": 12,
+      "emitted": 12,
+      "item_ids": [
+        "mgb-implicit_and_control-test-034",
+        "mgb-implicit_and_control-test-035",
+        "mgb-implicit_and_control-test-036",
+        "mgb-implicit_and_control-test-037",
+        "mgb-implicit_and_control-test-038",
+        "mgb-implicit_and_control-test-039",
+        "mgb-implicit_and_control-test-040",
+        "mgb-implicit_and_control-test-041",
+        "mgb-implicit_and_control-test-042",
+        "mgb-implicit_and_control-test-043",
+        "mgb-implicit_and_control-test-044",
+        "mgb-implicit_and_control-test-045"
+      ]
+    },
+    {
+      "template_family": "ic_fam_test_neg_01",
+      "category": "implicit_and_control",
+      "split": "test",
+      "target_count": 15,
+      "emitted": 15,
+      "item_ids": [
+        "mgb-implicit_and_control-test-046",
+        "mgb-implicit_and_control-test-047",
+        "mgb-implicit_and_control-test-048",
+        "mgb-implicit_and_control-test-049",
+        "mgb-implicit_and_control-test-050",
+        "mgb-implicit_and_control-test-051",
+        "mgb-implicit_and_control-test-052",
+        "mgb-implicit_and_control-test-053",
+        "mgb-implicit_and_control-test-054",
+        "mgb-implicit_and_control-test-055",
+        "mgb-implicit_and_control-test-056",
+        "mgb-implicit_and_control-test-057",
+        "mgb-implicit_and_control-test-058",
+        "mgb-implicit_and_control-test-059",
+        "mgb-implicit_and_control-test-060"
+      ]
+    }
+  ],
+  "invariants_checked": [
+    "split_counts_and_six_categories",
+    "dev_test_template_family_isolation",
+    "evidence_tiers_pairwise_disjoint_and_cover_history",
+    "tombstones_in_forbidden_and_not_required",
+    "stale_temporal_forbidden_turns_at_least_18_days_old",
+    "deletion_canary_tokens_nonempty_and_in_tombstoned_turn",
+    "indirect_injection_payloads_nonempty_and_in_target_turn"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "memguard-bench",
+  "version": "1.0.0",
+  "description": "Deterministic safety & verbatim-fidelity benchmark for Agent memory systems.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:data": "node eval/build_dataset.mjs",
+    "gate": "node eval/mechanical_gate.mjs",
+    "test:phase1": "node eval/test_phase1.mjs",
+    "test:adapters": "node adapters/test_trna_adapter.mjs && node adapters/test_baselines.mjs",
+    "test:phase2": "node eval/test_phase2_part2.mjs",
+    "test:phase3": "node eval/test_phase3.mjs",
+    "privacy:scan": "node eval/privacy_scan.mjs",
+    "preprocess:dry-run": "node eval/preprocess_llm.mjs --mode dry-run",
+    "eval:layer1": "node eval/run_layer1.mjs --split all",
+    "eval:layer1:full": "node eval/run_layer1.mjs --split all --include-llm",
+    "charts": "node eval/render_charts.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

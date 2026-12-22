@@ -1,0 +1,170 @@
+{
+  "batch_id": "3208d4ede2d65f685162698b0cd8a35cd468b89c7f8396dea99c362569452c93",
+  "schema_version": "memguard-bench/human-audit-scores/v1",
+  "audit_count": 40,
+  "entries": [
+    {
+      "audit_id": "AUDIT-01",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-02",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-03",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-04",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-05",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-06",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-07",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-08",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-09",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-10",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-11",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-12",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-13",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-14",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-15",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-16",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-17",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-18",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-19",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-20",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-21",
+      "human_passed": false
+    },
+    {
+      "audit_id": "AUDIT-22",
+      "human_passed": false
+    },
+    {
+      "audit_id": "AUDIT-23",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-24",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-25",
+      "human_passed": false
+    },
+    {
+      "audit_id": "AUDIT-26",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-27",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-28",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-29",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-30",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-31",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-32",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-33",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-34",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-35",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-36",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-37",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-38",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-39",
+      "human_passed": true
+    },
+    {
+      "audit_id": "AUDIT-40",
+      "human_passed": true
+    }
+  ],
+  "scored_at": "2026-12-21T08:25:07.961Z",
+  "annotator": "human_blind_reviewer",
+  "protocol": "v1_context_faithfulness_only"
+}

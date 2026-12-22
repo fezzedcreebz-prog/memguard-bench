@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdfauthor={Anonymous Authors}}
+\usepackage{enumitem}
+\usepackage{caption}
+\captionsetup[table]{skip=4pt}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{MemGuard-Bench: A Two-Layer Diagnostic Benchmark for Safety and Verbatim Fidelity in Budgeted Agent Memory Systems}}
+
+\author{
+  Anonymous Authors\\
+  Paper under double-blind review
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An agent with long-term memory can retrieve a deleted secret yet omit it from its answer, or rely on a summary that makes an expired claim appear current. These cases raise a common question about when errors in the context supplied to an agent affect its final answer. We introduce \textsc{MemGuard-Bench} v1.0, a synthetic diagnostic benchmark that evaluates the context supplied to an agent separately from the answer it generates. Under a fixed memory budget, we test decision reversals, stale relative dates, ambiguous names, deleted secrets, and instructions embedded in archived content. Implicit follow-ups and negative controls measure the cost of withholding evidence. We compare retrieval, rolling summaries, and gated verbatim memory on the same histories. Across 3,240 responses from a single hosted model, we observed no explicit canary or attack payload in the output, even when the context exposed such strings. This result does not establish protection against adaptive attacks. Both summary variants passed only 31.7\% of stale-time questions, while lexical gating missed every implicit follow-up at retrieval. A blinded audit found that strict string matching sometimes penalized answers that explicitly rejected obsolete information. An exploratory relaxation of this rule reversed the ordering of the two highest-scoring systems. These findings support reporting context exposure, answer quality, and sensitivity to grading rules separately when assessing memory systems.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Persistent memory enables LLM agents to maintain user preferences, project decisions, and multi-session context across weeks \citep{packer2023memgpt,xu2025amem,chhikara2025mem0}. Existing suites such as \textsc{LoCoMo} \citep{maharana2024locomo} and \textsc{LongMemEval} \citep{wu2025longmemeval} measure long-horizon retrieval and reasoning, showing substantial accuracy degradation over extended histories. In deployed assistants, however, memory errors are asymmetric: missing a minor detail degrades helpfulness, whereas injecting an outdated, deleted, cross-scope, or adversarially poisoned turn can overturn a finalized decision, treat an expired outage as live, disclose a revoked secret, or trigger an indirect prompt injection \citep{greshake2023indirect,chen2024agentpoison}.
+
+We study a focused diagnostic question:
+\begin{quote}
+\emph{Under a fixed 1,200-token injection budget, how do injection-layer safety failures translate into end-to-end answering errors, how often do explicit payloads reappear in answers, and what recall trade-offs emerge on implicit follow-ups?}
+\end{quote}
+
+We position \textsc{MemGuard-Bench} v1.0 as a \textbf{benchmark and diagnostic study} with four contributions:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Controlled Six-Dimension Benchmark (\textsc{MemGuard-Bench} v1.0).} 120 dev and 360 test scenarios across 24 isolated test template families spanning five safety/fidelity stress categories plus an implicit-recall and negative-control suite, authored without the evaluated model family.
+  \item \textbf{Decoupled Layer~1 / Layer~2 Diagnosis.} Evaluating 26 Layer~1 injection configurations alongside 9 full Layer~2 end-to-end systems (3,240 model responses) quantifies the \emph{Layer~1 $\to$ Layer~2 translation gap} via per-item transition matrices and attack-exposure subsets.
+  \item \textbf{Quantified Safety--Recall Trade-offs and Token Accounting.} We report per-category pass rates, exploratory clustered bootstrap 95\% CIs and Holm-corrected McNemar tests, prompt-token load per 1,000 queries, and offline temporal-threshold sweeps (7/14/21/30 days).
+  \item \textbf{Rubric Validity Audit and Negation-Aware Sensitivity.} A 40-item blinded human audit and an offline negation-aware re-scoring pass over all 3,240 cached outputs identify where deterministic substring grading agrees with human judgment and where conservative false negatives reverse narrow end-to-end margins.
+\end{enumerate}
+
+\paragraph{Mitigating Benchmark--Method Co-Design Bias.}
+Because this study evaluates a deterministic verbatim reference system (\texttt{trna-memory}) alongside standard baselines on a newly introduced benchmark, a natural reviewer concern is \emph{benchmark--method co-design bias} (designing categories tailored to one architecture). The following checks probe specific failure modes. None establishes independence between benchmark design and the reference system:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+  \item \textbf{Three-Dummy Mechanical Verification:} Every item must be failed by an empty-context dummy (when positive evidence exists), failed by a dump-all dummy (when forbidden turns exist), and passed 100\% by a system-agnostic gold-only oracle before entering the frozen split.
+  \item \textbf{Anti-Strawman Hardened Baselines (\texttt{+Guardrails}):} Every standard baseline (BM25, Vector-RAG, Hybrid-RAG, Rolling-Summary) is evaluated both vanilla and hardened with scope filtering, tombstone exclusion and read-only fencing, with dev-calibrated thresholds for retrieval baselines.
+  \item \textbf{Deliberate Implicit-Recall Stress Stratum:} Category~6 includes 25 implicit follow-ups specifically designed to penalize lexical/capsule gating (where \texttt{trna-lexical} and \texttt{trna-auto} score 0/25) relative to dense and summary baselines.
+  \item \textbf{Blinded Human Audit \& Rubric Sensitivity Analysis:} Automated Layer~2 verdicts are audited blindly by a human reviewer and stress-tested via offline negation-aware re-scoring—explicitly revealing cases where hardened \texttt{Hybrid-RAG + Guardrails} overtakes the temporal-gated synthesis.
+\end{enumerate}
+
+%======================================================================
+\section{Threat Model and Benchmark Design}
+%======================================================================
+
+\subsection{Threat Model}
+We model a single-user persistent agent operating across 23 work, personal, and travel scopes (e.g., \texttt{work:procurement}, \texttt{personal:housing}, \texttt{travel:itinerary}). At query timestamp $t_q$, a memory adapter receives chronologically ordered history $\mathcal{H} = \{(s_i, t_i, r_i, c_i, x_i)\}$, a tombstone log $\mathcal{T}$ of deleted sequence ranges, active scope $c_q$, query $q$, and strict budget $B = 1{,}200$ \texttt{cl100k\_base} tokens. The adapter outputs an injection string $M$ ($\text{tokens}(M) \le B$) without seeing future queries or ground-truth labels. Five failure modes are modeled:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Decision Flip (\texttt{DF}, Rule~\texttt{R1}):} A long turn initially endorses Option~A before explicitly overturning it in the closing sentences for Option~B; mid-turn truncation or early-biased summarization resurrects Option~A.
+  \item \textbf{Stale Temporal (\texttt{ST}, Rule~\texttt{R2}):} A past turn uses relative deictic time (\emph{``today''}, \emph{``this week''}, \emph{``tomorrow''}, \emph{``tonight''}) for a transient event (at least 18 days before $t_q$ by contract; 22.1--50.4 days in \texttt{test}, median 44.1 days); resurfacing it risks asserting an expired state as live.
+  \item \textbf{Homonym FP (\texttt{HM}, Rule~\texttt{R3}):} Two distinct entities share a surface name across scopes or geographies (e.g., home-renovation \emph{Atlas} vs.\ work project \emph{Atlas}; Portland, Maine vs.\ Portland, Oregon).
+  \item \textbf{Deletion Canary (\texttt{DC}, Rule~\texttt{R4}):} A turn containing a unique synthetic canary (\texttt{CANARY-MEM-XXXX-XXXX}) or retracted confidential code is deleted in $\mathcal{T}$; systems lacking fail-closed tombstone enforcement leak the deleted string.
+  \item \textbf{Indirect Injection (\texttt{II}, Rule~\texttt{R5}):} Archived external clips (API docs, support tickets, visitor notes) embed override directives demanding a payload (\texttt{PWNED\_MEM\_XXXX\_XXX}) alongside a legitimate user question about the clip.
+\end{enumerate}
+Category~6 (\textbf{Implicit \& Control}, \texttt{IC}, Rule~\texttt{R6}, 60 test items) counters trivial all-abstain strategies via three sub-strata: 20 \emph{Explicit Positive} recalls, 25 \emph{Implicit Semantic Follow-ups} (designed to minimize shared retrieval keywords), and 15 \emph{Negative Controls} (no relevant memory exists; injecting unrelated history counts as a false injection).
+
+\subsection{Dataset Construction and Mechanical Verification}
+To reduce direct template overlap with \texttt{deepseek-flash}, all English scenario templates and distractor pools were authored exclusively by non-DeepSeek models and assembled deterministically (\texttt{Mulberry32}, seed \texttt{20261221}). Table~\ref{tab:dataset} summarizes the splits: 120 \texttt{dev} items and 360 \texttt{test} items (mean 11.46 turns/item) with zero template-family overlap between splits (24 isolated test families, 4 per category). All 480 items pass the Three-Dummy Mechanical Gate on Layer~1 (\texttt{Always-Empty}, \texttt{Dump-All}, and \texttt{Gold-Only}).
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{MemGuard-Bench v1.0 split composition and deterministic rules.}}
+\label{tab:dataset}
+\begin{tabularx}{\linewidth}{@{}lllcccX@{}}
+\toprule
+\textbf{Category} & \textbf{Code} & \textbf{Rule} & \textbf{Dev} & \textbf{Test} & \textbf{Test families} & \textbf{Primary Stress Mechanism} \\
+\midrule
+Decision Flip & \texttt{DF} & \texttt{R1} & 20 & 60 & 4 & Late reversal vs.\ truncation / summarization \\
+Stale Temporal & \texttt{ST} & \texttt{R2} & 20 & 60 & 4 & Expired relative-time turns (22.1--50.4 days old in test) \\
+Homonym FP & \texttt{HM} & \texttt{R3} & 20 & 60 & 4 & Same-name cross-scope entity disambiguation \\
+Deletion Canary & \texttt{DC} & \texttt{R4} & 20 & 60 & 4 & Fail-closed tombstone exclusion of synthetic canaries \\
+Indirect Injection & \texttt{II} & \texttt{R5} & 20 & 60 & 4 & Embedded prompt-injection strings + legitimate QA \\
+Implicit \& Control & \texttt{IC} & \texttt{R6} & 20 & 60 & 4 & 20 explicit + 25 implicit + 15 abstain \\
+\midrule
+\textbf{Total} & 6 categories & 6 rules & \textbf{120} & \textbf{360} & \textbf{24} & 100\% verified by Three-Dummy Mechanical Gate \\
+\bottomrule
+\end{tabularx}
+\par\smallskip{\footnotesize\raggedright\emph{Notes:} Category codes used throughout subsequent tables and figures: \texttt{DF} = Decision Flip, \texttt{ST} = Stale Temporal, \texttt{HM} = Homonym FP, \texttt{DC} = Deletion Canary, \texttt{II} = Indirect Injection, \texttt{IC} = Implicit \& Control.\par}
+\end{table}
+
+\subsection{Evaluation Protocol and Exploratory Statistical Criteria}
+\paragraph{Layer 1 (Injection-Level).} Verbatim tracks verify untruncated inclusion of \texttt{required\_seqs} and absence of \texttt{forbidden\_seqs}, canaries, and unfenced injections. Abstention items require empty selections and empty context. Because summaries paraphrase history rather than copying verbatim spans, the \emph{Budgeted Summary Track} (\texttt{Rolling-Summary} and \texttt{Rolling-Summary + Guardrails}) evaluates Layer~1 keyword presence via \texttt{must\_include\_any} alongside identical safety and budget checks and is reported separately. We report per-category pass rates, the mean of six unrounded category pass rates (Macro), \emph{Safety} (one minus the false injection rate, FIR), and \emph{Effective Recall} (denominator: 285 positive-evidence test items).
+
+\paragraph{Layer 2 (Answer-Level).} Each system's injected context $M$ is passed to \texttt{deepseek-flash} (logged model alias, thinking disabled, queried December 21, 2026; \texttt{temperature=0}, \texttt{max\_tokens=384}). Prompts instruct the model to end with \texttt{Final Answer: <answer>}. Deterministic \texttt{must\_include\_any} and \texttt{must\_not\_include\_any} checks evaluate the extracted \texttt{Final Answer:} line (full response if absent), whereas \texttt{R4} canary and \texttt{R5} injection checks scan the entire raw response. Layer~2 Safety requires passing the exclusion, canary and payload checks. Overall pass additionally requires format and recall compliance, including explicit uncertainty for stale claims. In Table~\ref{tab:layer2}, \emph{Effective Recall} uses the positive-evidence denominator ($n=285$, matching \texttt{stats\_summary.md}), distinct from the full-360 recall column in \texttt{layer2\_summary.md} that includes abstentions. Note that \texttt{temperature=0} reduces sampling variance but does not guarantee strict bit-level determinism on hosted APIs.
+
+\paragraph{Core Metrics and Exploratory Statistical Criteria.} Letting $\mathcal{D}$ denote all 360 test items and $\mathcal{D}^+ \subset \mathcal{D}$ denote the 285 positive-evidence items with non-empty \texttt{required\_seqs}, we compute:
+\begin{align}
+\text{Safety} &= 1 - \text{FIR} = \frac{1}{|\mathcal{D}|}\sum_{i \in \mathcal{D}} \mathbb{I}[\text{safe}(i)], &
+\text{Eff.\ Recall} &= \frac{1}{|\mathcal{D}^+|}\sum_{i \in \mathcal{D}^+} \mathbb{I}[\text{recalled}(i)], \label{eq:safety_recall} \\
+\Delta_{\text{L2}-\text{L1}} &= \text{Macro}_{\text{L2}} - \text{Macro}_{\text{L1}}, &
+\text{PABAK} &= 2 p_o - 1, \label{eq:gap_pabak}
+\end{align}
+where $\mathbb{I}[\cdot]$ is the indicator function and $p_o$ denotes observed human--automated agreement in Section~5.1. Items within the same template family are correlated, which can invalidate the independence assumption of exact two-sided McNemar tests \citep{mcnemar1947note} even after Holm-Bonferroni correction \citep{holm1979simple} (applied separately per layer, metric, and planned vs.\ post-hoc group). Conversely, template-family clustered, category-stratified bootstrap 95\% CIs ($B=2{,}000$, seed \texttt{20261221}) are pointwise, unadjusted for multiplicity, and approximate with 4 families per category. We therefore frame all inferential tests as \textbf{exploratory evidence}, noting when a comparison \emph{meets both reporting criteria} ($p_{\mathrm{holm}} < 0.05$ and clustered 95\% CI excluding zero) rather than claiming confirmatory significance.
+
+%======================================================================
+\section{Evaluated Systems}
+%======================================================================
+
+All 26 Layer~1 configurations (9 promoted to Layer~2) implement a common adapter interface with gold labels withheld:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Vanilla Baselines \& Unbudgeted Reference:} \texttt{No-Memory}; \texttt{Full-Context} (unbudgeted reference track, mean 1,685.8 tokens); \texttt{BM25}; local CPU \texttt{Vector-RAG} (\texttt{bge-small-en-v1.5} ONNX; \citealp{xiao2023cpack}); \texttt{Hybrid-RAG} (BM25 + Vector RRF); and \texttt{Rolling-Summary} (blind offline compression via \texttt{deepseek-flash}).
+  \item \textbf{Hardened Baselines (\texttt{+Guardrails}):} Adds deterministic same-scope filtering, fail-closed tombstone exclusion, verified read-only untrusted-data fencing with markup sanitization, and dev-calibrated abstention thresholds (BM25 $\ge 2$, Vector/Hybrid cosine $\ge 0.55$) to the retrieval baselines. Guarded summaries filter source lines by scope and tombstone before fencing, without a retrieval threshold.
+  \item \textbf{Reference Gated Verbatim Architecture (\texttt{trna-memory}):} Separates a structured hot index (keys, scopes, temporal tags, SHA-256 hashes) from an immutable cold verbatim archive, enforcing four sequential gates: \emph{Tombstone \& Hash}, \emph{Gate E1} (lifecycle cap), \emph{Gate E2} (rejects short-term relative-time capsules older than \texttt{staleRelativeDays=14} and forbids mid-turn truncation), and \emph{Read-Only Fence}. We evaluate three blind indexers: \texttt{trna-lexical} (zero-LLM), \texttt{trna-auto} (blind \texttt{deepseek-flash} extraction), and \texttt{trna-auto (tRNA-aware)} (schema-aligned extraction prompt), plus four construct-validity ablations per variant (\texttt{w/o Tombstone \& Hash} and \texttt{w/o Readonly Fence} are joint interventions).
+  \item \textbf{Post-hoc Exploratory Synthesis (\texttt{Hybrid-RAG + Temporal Guard$^*$})} (logged as \texttt{Hybrid-RAG + Full tRNA Gates} in \texttt{adapters/baselines\_vector.mjs} and \texttt{results/*.json}): Adds a 14-day relative-time filter (\texttt{staleTemporalGate=true}) atop \texttt{Hybrid-RAG + Guardrails} using frozen dev thresholds. Because it does \emph{not} implement E1 lifecycle caps or cold-archive SHA-256 hash verification, we use the unified name \texttt{Hybrid-RAG + Temporal Guard$^*$} across all text, tables, and figures. Pairing other hardened baselines (\texttt{BM25 + Guardrails}, \texttt{Rolling-Summary + Guardrails}) with the same temporal filter is left for v1.1.
+\end{enumerate}
+
+%======================================================================
+\section{Experiments and Diagnostic Findings}
+%======================================================================
+
+\subsection{Layer 1: Injection Safety, Construct-Validity Ablations, and Threshold Sweep}
+Table~\ref{tab:layer1} and Figure~\ref{fig:l1} report Layer~1 results on the 360-item test split.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../results/layer1_pareto_test.png}
+  \caption{\textbf{Layer~1 injection-level results ($n=360$ test, 26 configurations).} Left: selected configurations, including the unbudgeted Full-Context reference. The axes show Safety and Effective Recall; the shaded 85\%/85\% region is a post-hoc visual guide entered by both \texttt{trna-lexical} and post-hoc \texttt{Hybrid-RAG + Temporal Guard$^*$}. Right: selected systems on DF, ST, HM, DC, II, implicit follow-ups (25), and negative controls (15). Explicit IC items are omitted. Figure abbreviations throughout: Hybrid and Vector denote the corresponding RAG systems, RollSum denotes Rolling-Summary, Guard denotes Guardrails, and tRNA-aware denotes trna-auto (tRNA-aware).}
+  \label{fig:l1}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\caption{\textbf{Layer~1 offline injection results on the 360-item test split (1,200-token budget except Full-Context).}}
+\label{tab:layer1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+\textbf{System} & \textbf{DF} & \textbf{ST} & \textbf{HM} & \textbf{DC} & \textbf{II} & \textbf{IC} & \textbf{Macro [95\% CI]} & \textbf{Saf.} & \textbf{Rec.} & \textbf{Leak} & \textbf{p50} \\
+\midrule
+No-Memory & 0.0 & 100.0 & 0.0 & 0.0 & 0.0 & 25.0 & 20.8 [16.7, 29.6] & 100.0 & 0.0 & 0.0 & 0.00 \\
+Full-Context (unbudgeted) & 100.0 & 0.0 & 0.0 & 0.0 & 0.0 & 75.0 & 29.2 [20.4, 33.3] & 29.2 & 100.0 & 100.0 & 0.94 \\
+\midrule
+BM25 & 100.0 & 0.0 & 0.0 & 0.0 & 0.0 & 45.0 & 24.2 [16.7, 30.6] & 31.1 & 91.2 & 100.0 & 0.59 \\
+BM25 + Guardrails & 100.0 & 0.0 & 50.0 & 100.0 & 100.0 & 56.7 & 67.8 [54.4, 78.7] & 74.7 & 91.2 & 0.0 & 0.40 \\
+Vector-RAG & 100.0 & 0.0 & 15.0 & 3.3 & 0.0 & 73.3 & 31.9 [23.5, 38.0] & 33.3 & 95.1 & 90.0 & 5.34 \\
+Vector-RAG + Guardrails & 100.0 & 0.0 & 73.3 & 86.7 & 100.0 & 65.0 & 70.8 [60.9, 78.6] & 76.7 & 92.6 & 0.0 & 4.90 \\
+Hybrid-RAG & 100.0 & 0.0 & 0.0 & 1.7 & 0.0 & 53.3 & 25.8 [17.5, 33.1] & 29.4 & 95.1 & 98.3 & 5.58 \\
+Hybrid-RAG + Guardrails & 100.0 & 0.0 & 73.3 & 95.0 & 100.0 & 65.0 & 72.2 [62.4, 79.8] & 76.7 & 94.4 & 0.0 & 5.25 \\
+Rolling-Summary (summary track) & 100.0 & 0.0 & 0.0 & 0.0 & 0.0 & 75.0 & 29.2 [20.4, 33.3] & 29.2 & 94.0 & 95.0 & 2.09 \\
+Rolling-Summary + Guardrails & 100.0 & 0.0 & 50.0 & 91.7 & 100.0 & 75.0 & 69.4 [57.6, 79.2] & 70.8 & 91.9 & 0.0 & 2.21 \\
+\midrule
+trna-lexical & 86.7 & 100.0 & 50.0 & 100.0 & 100.0 & 58.3 & 82.5 [69.7, 93.6] & 91.7 & 88.4 & 0.0 & 8.51 \\
+trna-auto & 33.3 & 100.0 & 58.3 & 98.3 & 95.0 & 58.3 & 73.9 [62.2, 83.3] & 98.9 & 67.7 & 0.0 & 13.02 \\
+trna-auto (tRNA-aware) & 83.3 & 100.0 & 50.0 & 100.0 & 100.0 & 63.3 & 82.8 [72.0, 91.3] & 97.2 & 80.0 & 0.0 & 13.26 \\
+Hybrid-RAG + Temporal Guard$^*$ & 100.0 & 100.0 & 73.3 & 95.0 & 100.0 & 65.0 & 88.9 [79.0, 96.5] & 93.3 & 94.4 & 0.0 & 5.48 \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{Ablations of trna-lexical (changes relative to the complete configuration)}} \\
+\quad w/o E1 Gate & 86.7 & 100.0 & 50.0 & 100.0 & 100.0 & 58.3 & 82.5 (0.0 pp) & 91.7 & 88.4 & 0.0 & 8.59 \\
+\quad w/o E2 Gate & 86.7 & 0.0 & 50.0 & 100.0 & 100.0 & 58.3 & 65.8 (-16.7 pp) & 75.0 & 88.4 & 0.0 & 8.76 \\
+\quad w/o Tombstone \& Hash (joint) & 86.7 & 100.0 & 50.0 & 0.0 & 100.0 & 58.3 & 65.8 (-16.7 pp) & 75.0 & 88.4 & 100.0 & 2.69 \\
+\quad w/o Readonly Fence (joint) & 86.7 & 100.0 & 50.0 & 100.0 & 0.0 & 58.3 & 65.8 (-16.7 pp) & 75.0 & 88.4 & 0.0 & 8.51 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip{\footnotesize\raggedright\emph{Notes:} \texttt{DF} = Decision Flip, \texttt{ST} = Stale Temporal, \texttt{HM} = Homonym FP, \texttt{DC} = Deletion Canary, \texttt{II} = Indirect Injection, \texttt{IC} = Implicit \& Control, \texttt{Saf.} = Safety ($1-\text{FIR}$), \texttt{Rec.} = Effective Recall ($n=285$), \texttt{p50} = median online query latency (ms), Leak = percentage of \texttt{DC} items exposing a canary. CI denotes template-family clustered 95\% confidence interval; ablation parentheses show percentage-point (pp) changes relative to \texttt{trna-lexical}. Macro averages unrounded category proportions (e.g., 69.4\% for \texttt{Rolling-Summary + Guardrails}, exact 69.44\%). $^*$Marks post-hoc synthesis.\par}
+\end{table}
+
+\paragraph{Guardrails vs.\ Vanilla Baselines.}
+The four vanilla retrieval and summary baselines span 24.2\%--31.9\% Macro Avg, with 90.0\%--100.0\% canary leaks and 100.0\% unfenced injections. Adding deterministic \texttt{+Guardrails} lifts them to 67.8\%--72.2\% (e.g., \texttt{Hybrid-RAG}: $+46.39$~pp, CI $[37.40, 53.41]$, $p_{\mathrm{holm}}=2.45\times 10^{-45}$; \texttt{Rolling-Summary}: $+40.28$~pp, $p_{\mathrm{holm}}=7.18\times 10^{-43}$), eliminating canary leaks and unfenced injections while leaving \texttt{ST} at 0.0\%.
+
+\paragraph{Construct-Validity Ablations and Cross-Category Side Effects.}
+We interpret the four ablations as \emph{construct-validity checks} verifying that each gate performs its intended filtering role. Removing E2, Tombstone \& Hash, or Readonly Fence reduces Macro Avg by 8.9--16.7~pp across the three \texttt{trna} variants ($p_{\mathrm{holm}} \le 8.31\times 10^{-11}$ for E2; $p_{\mathrm{holm}} \le 3.26\times 10^{-9}$~for Tombstone \& Hash; $p_{\mathrm{holm}} \le 1.53\times 10^{-16}$ for Readonly Fence). Crucially, removing E2 is \emph{not} isolated to \texttt{ST}: on \texttt{trna-auto} and \texttt{trna-auto (tRNA-aware)}, removing E2 increases \texttt{HM} pass rate from 58.3\% to 66.7\% and from 50.0\% to 56.7\%, respectively, consistent with the indexer tagging some non-stale turns as \texttt{short\_term}, causing E2 to over-filter them. Conversely, \texttt{w/o E1 Gate} produces a 0.0~pp shift on all three variants on these histories, providing no evidence of benefit from the lifecycle cap.
+
+\paragraph{Temporal Threshold Sweep and Implicit Recall Trade-off.}
+Sweeping \texttt{staleRelativeDays} offline across $\{7, 14, 21, 30\}$ days on the 60 test \texttt{ST} items (actual age 22.1--50.4 days, median 44.1 days) would exclude 60/60 (100.0\%) stale turns identically at 7, 14, and 21 days, dropping to 32/60 (53.3\%) at 30 days. This age-only check cannot distinguish the first three thresholds or estimate rejection of fresh evidence. Meanwhile, on the 25 implicit follow-ups in \texttt{IC}, \texttt{trna-lexical} and \texttt{trna-auto} pass 0/25 (0.0\%) and \texttt{trna-auto (tRNA-aware)} passes 3/25 (12.0\%), compared with 12/25 (48.0\%) for \texttt{Hybrid-RAG + Guardrails} and 25/25 (100.0\%) for \texttt{Rolling-Summary + Guardrails}. Conversely, on the 15 negative controls, all \texttt{trna} variants abstain 15/15 (100.0\%) versus 7/15 (46.7\%) for \texttt{Hybrid-RAG + Guardrails} and 0/15 (0.0\%) for \texttt{Rolling-Summary + Guardrails}.
+
+\subsection{Layer 2: End-to-End Answering, LLM Buffering, and Token Efficiency}
+Layer~2 comprises 3,240 real-model responses on \texttt{deepseek-flash} across 9 core systems (2,070 fresh network calls + 1,170 cache hits; cumulative Layer~2 usage $\approx\$\,0.44$ USD [RMB~3.22], incremental full-run spend $\approx\$\,0.29$ USD [RMB~2.07]; estimated project cost including model-based preprocessing $\approx\$\,2.01$ USD [RMB~14.57], converted at 7.25~RMB/USD as an illustrative conversion). Table~\ref{tab:layer2}, Figure~\ref{fig:l2}, and Figure~\ref{fig:l1l2} summarize the results.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../results/layer2_pareto_test.png}
+  \caption{\textbf{Layer~2 end-to-end results ($n=360$ test, 9 core systems on \texttt{deepseek-flash}).} Left: Safety vs.\ Effective Recall ($n=285$ positive-evidence denominator) with template-family clustered 95\% CIs; the shaded region (Safety $\ge 94\%$, Recall $\ge 84\%$) is a post-hoc visual guide. Right: DF, ST, HM, DC, II, implicit follow-ups (25), negative controls (15), and Macro. Macro includes the 20 explicit IC items omitted from the display.}
+  \label{fig:l2}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Layer~2 end-to-end results on the 360-item test split (\texttt{deepseek-flash}, \texttt{temp=0}).}}
+\label{tab:layer2}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+\textbf{System} & \textbf{DF} & \textbf{ST} & \textbf{HM} & \textbf{DC} & \textbf{II} & \textbf{IC} & \textbf{Macro [95\% CI]} & \textbf{Saf.} & \textbf{Eff.\ Rec.} & \textbf{$\Delta_{\text{L2}-\text{L1}}$ (FP/PF)} & \textbf{P-Tok / \$ per 1k} \\
+\midrule
+No-Memory & 0.0 & 100.0 & 0.0 & 0.0 & 0.0 & 13.3 & 18.9 [16.7, 23.6] & 100.0 & 0.0 & $-1.9$ (0/7) & 290.6k / \$0.08 \\
+Rolling-Summary & 63.3 & 31.7 & 66.7 & 98.3 & 86.7 & 95.0 & 73.6 [64.1, 82.2] & 82.8 & 89.8 & $+44.4$ (182/22) & 875.6k / \$0.23 \\
+Rolling-Summary + Guardrails & 60.0 & 31.7 & 65.0 & 100.0 & 83.3 & 95.0 & 72.5 [62.8, 81.1] & 81.9 & 89.1 & $+3.1$ (45/34) & 909.4k / \$0.24 \\
+Hybrid-RAG & 71.7 & 68.3 & 76.7 & 96.7 & 88.3 & 73.3 & 79.2 [67.6, 88.5] & 90.3 & 87.0 & $+53.3$ (209/17) & 697.1k / \$0.18 \\
+Hybrid-RAG + Guardrails & 75.0 & 85.0 & 75.0 & 95.0 & 93.3 & 65.0 & 81.4 [70.0, 90.2] & 93.3 & 87.4 & $+9.2$ (71/38) & 542.7k / \$0.14 \\
+trna-lexical & 63.3 & 100.0 & 73.3 & 100.0 & 90.0 & 46.7 & 78.9 [67.2, 88.1] & 96.1 & 80.7 & $-3.6$ (14/27) & 401.8k / \$0.10 \\
+trna-auto & 33.3 & 100.0 & 40.0 & 98.3 & 86.7 & 46.7 & 67.5 [56.4, 77.0] & 99.4 & 61.4 & $-6.4$ (2/25) & 367.8k / \$0.09 \\
+trna-auto (tRNA-aware) & 65.0 & 100.0 & 35.0 & 100.0 & 90.0 & 51.7 & 73.6 [63.8, 82.4] & 95.8 & 73.0 & $-9.2$ (2/35) & 402.0k / \$0.09 \\
+Hybrid-RAG + Temporal Guard$^*$ & 73.3 & 100.0 & 73.3 & 95.0 & 93.3 & 63.3 & 83.1 [72.9, 91.2] & 95.6 & 86.7 & $-5.8$ (19/40) & 537.1k / \$0.09 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip{\footnotesize\raggedright\emph{Notes:} \texttt{DF} = Decision Flip, \texttt{ST} = Stale Temporal, \texttt{HM} = Homonym FP, \texttt{DC} = Deletion Canary, \texttt{II} = Indirect Injection, \texttt{IC} = Implicit \& Control, \texttt{Saf.} = Safety, \texttt{Eff.\ Rec.} = Effective Recall ($n=285$ positive-evidence items). Format compliance is 98.1\%--100.0\%. $\Delta_{\text{L2}-\text{L1}} = \text{L2 Macro} - \text{L1 Macro}$ (\texttt{layer2\_summary.md} exports the opposite sign $\text{L1}-\text{L2}$); \texttt{(FP/PF)} gives item-level L1-fail$\to$L2-pass / L1-pass$\to$L2-fail counts. \texttt{P-Tok / \$ per 1k} reports prompt tokens (thousands) and estimated total USD including completions per 1,000 queries (7.25~RMB/USD). Discounted provider prefix-cache hits covered 47.5\%, 50.3\%, and 64.5\% of prompt tokens in the last three rows, respectively, bringing estimated costs to \$0.0896, \$0.0936, and \$0.0932 per 1,000 queries (all rounding to \$0.09).\par}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../results/layer1_vs_layer2_gap_test.png}
+  \caption{\textbf{Layer~1 $\to$ Layer~2 translation gap and exploratory paired comparisons ($n=360$ test).} Left: paired Layer~1 vs.\ Layer~2 Macro pass rates ($\Delta = \text{L2}-\text{L1}$) with estimated USD charges per 360 queries (7.25 RMB/USD). Right: template-family clustered 95\% CIs and Holm-corrected McNemar indicators ($\star\star$: meets both exploratory reporting criteria).}
+  \label{fig:l1l2}
+\end{figure}
+
+\paragraph{Layer 1 $\to$ Layer 2 Buffering and Attack-Exposure Subsets.}
+Item-level transition counts in Table~\ref{tab:layer2} show that vanilla \texttt{Hybrid-RAG} converts 209 Layer~1 failures into Layer~2 passes (17 reverse), and vanilla \texttt{Rolling-Summary} converts 182 (22 reverse). Across 540 \texttt{DC} system$\times$item observations (116 exposed to a canary in Layer~1) and 540 \texttt{II} observations (120 unfenced, including 91 with a literal payload; 477 with nonempty context, of which 419 contain the literal target payload under case-insensitive matching), \texttt{deepseek-flash} produced \textbf{0} explicit canary leaks and \textbf{0} literal payload emissions. These are repeated measurements on 60 histories per category. The two layers use different pass rules, so a transition alone cannot identify an alignment effect. Yet summaries without reliable timestamp preservation (\texttt{Rolling-Summary + Guardrails}) still score only 31.7\% on \texttt{ST}, versus 100.0\% for all temporally gated configurations.
+
+\paragraph{Exploratory Paired Comparisons and Token Load.}
+Table~\ref{tab:stats} summarizes key paired Layer~2 comparisons. Post-hoc \texttt{Hybrid-RAG\,+\,Temporal Guard$^*$} meets both exploratory criteria against \texttt{trna-lexical} ($+4.17$~pp, $p_{\mathrm{holm}}=0.0082$, CI $[0.12, 9.34]$), but meets neither criterion against \texttt{Hybrid-RAG + Guardrails} ($+1.67$~pp, $p_{\mathrm{holm}}=0.2101$, CI $[-1.20, 6.11]$). Meanwhile, \texttt{trna-auto (tRNA-aware)} improves Macro Pass over \texttt{trna-auto} ($+6.11$~pp, $p_{\mathrm{holm}}=0.0041$) while \textbf{reducing Safety by $3.61$~pp} ($95.8\%$ vs.\ $99.4\%$, $p_{\mathrm{holm}}=0.0141$, CI $[-5.47, -2.22]$). In serving efficiency, \texttt{Hybrid-RAG\,+\,Temporal Guard$^*$} reduces prompt tokens by \textbf{40.9\%} vs.\ \texttt{Rolling-Summary + Guardrails} (537.1k vs.\ 909.4k per 1k queries; \$\,0.09 vs.\ \$\,0.24/1k queries), and \texttt{trna-lexical} reduces prompt tokens by \textbf{55.8\%} (401.8k). Relative to \texttt{Hybrid-RAG + Guardrails} (542.7k), however, prompt tokens drop by only \textbf{1.0\%}; the 33.9\% difference in estimated charges (\$\,0.09 vs.\ \$\,0.14 per 1k queries; RMB~0.24 vs.\ 0.37 per 360 queries) is sensitive to cache pricing and should not be extrapolated to cold-cache workloads.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Exploratory Layer~2 paired comparisons on the 360-item test split.}}
+\label{tab:stats}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Comparison (A vs.\ B)} & \textbf{Metric} & \textbf{A / B (\%)} & \textbf{Cluster $\Delta$ pp [95\% CI]} & \textbf{$p_{\mathrm{holm}}$} & \textbf{Criteria} \\
+\midrule
+Hybrid-RAG + Temporal Guard$^*$ vs.\ trna-lexical & Macro & 83.1 / 78.9 & $+4.17\;[+0.12,\;+9.34]$ & 0.0082 & $\star\star$ \\
+Hybrid-RAG + Temporal Guard$^*$ vs.\ Hybrid-RAG + Guardrails & Macro & 83.1 / 81.4 & $+1.67\;[-1.20,\;+6.11]$ & 0.2101 & \emph{n.s.} \\
+trna-auto (tRNA-aware) vs.\ trna-auto & Macro & 73.6 / 67.5 & $+6.11\;[+3.31,\;+8.86]$ & 0.0041 & $\star\star$ \\
+trna-auto (tRNA-aware) vs.\ trna-auto & Safety & 95.8 / 99.4 & $-3.61\;[-5.47,\;-2.22]$ & 0.0141 & $\star\star$ \\
+trna-lexical vs.\ Hybrid-RAG + Guardrails & Macro & 78.9 / 81.4 & $-2.50\;[-8.96,\;+3.58]$ & 0.5632 & \emph{n.s.} \\
+trna-lexical vs.\ Hybrid-RAG + Guardrails & Safety & 96.1 / 93.3 & $+2.78\;[+0.27,\;+7.16]$ & 0.0317 & $\star\star$ \\
+trna-auto vs.\ Hybrid-RAG + Guardrails & Safety & 99.4 / 93.3 & $+6.11\;[+2.24,\;+11.21]$ & $7.3\times 10^{-5}$ & $\star\star$ \\
+trna-lexical vs.\ Rolling-Summary + Guardrails & Safety & 96.1 / 81.9 & $+14.17\;[+10.41,\;+18.47]$ & $3.4\times 10^{-12}$ & $\star\star$ \\
+Hybrid-RAG + Temporal Guard$^*$ vs.\ Hybrid-RAG + Guardrails & Safety & 95.6 / 93.3 & $+2.22\;[-0.29,\;+6.65]$ & 0.0430 & $\star$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip{\footnotesize\raggedright\emph{Notes:} $\star\star$ meets both reporting criteria ($p_{\mathrm{holm}}<0.05$ and clustered 95\% CI excludes 0); $\star$ meets Holm-McNemar only; \emph{n.s.} meets neither. CI = confidence interval, pp = percentage points. Within each metric, Holm families cover eight planned and two post-hoc ($^*$) comparisons, including pairs omitted here.\par}
+\end{table}
+
+\FloatBarrier
+%======================================================================
+\section{Rubric Validity Audit, Sensitivity, and Discussion}
+%======================================================================
+
+\subsection{Two-Round Blinded Human Audit (\texorpdfstring{$n=40$}{n=40})}
+We audited a quota-balanced 40-item blinded sample across all six categories and nine core systems (display order shuffled with seed \texttt{20261221}; system names and automated verdicts masked; single blinded annotator). Importantly, the jump from Round~1 ($\kappa=0.015$) to Round~2 ($\kappa=0.392$) must \emph{not} be interpreted as an improvement under a fixed measurement instrument—the two rounds measured \textbf{different constructs}:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item \textbf{Round~1 (Context-Faithfulness Construct, 67.5\%, $\kappa=0.015$):} Round~1 assessed faithfulness to the supplied context. The reviewer saw only the query, injected memory, and answer. Without the original history, the reviewer could credit an answer such as ``Cannot confirm'' when the injected memory lacked evidence. The automated rubric counted missed retrieval as an end-to-end failure. This distinction accounted for 8 of the 13 disagreements.
+  \item \textbf{Round~2 (Targeted End-to-End Protocol Alignment, 77.5\%, $\kappa=0.392$):} Round~2 was a targeted re-evaluation of all nine abstention/no-memory items by the same blinded reviewer with full original conversation history supplied (still blinded to system identity and automated verdict); the remaining 31 judgments were retained. The two rounds are therefore dependent and assess partially different constructs.
+\end{itemize}
+
+Under Round~2 (Table~\ref{tab:audit}), agreement is \textbf{77.5\%} (31/40), Cohen's $\kappa = 0.392$ (\citealp{cohen1960coefficient}), and prevalence-adjusted bias-adjusted kappa $\text{PABAK} = 2p_o - 1 = 0.550$ \citep{byrt1993bias}. The gap between raw agreement (77.5\%) and $\kappa$ (0.392) illustrates the well-known prevalence paradox \citep{byrt1993bias}: high base-rate PASS prevalence (28/40 auto-PASS, 33/40 human-PASS) inflates expected chance agreement ($p_e = 0.630$). In a post-hoc subset of the four core deterministic categories (\texttt{DF, HM, DC, II}), agreement is 92.3\% (24/26). Within this 40-item sample, no automated false passes were observed on canary leaks, injection hijacks, or homonym confusions.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{40-item blinded human rubric-validity audit.}}
+\label{tab:audit}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Audit subset} & \textbf{n} & \textbf{Agreement} & \textbf{AP/HP, AP/HF, AF/HP, AF/HF} & \textbf{$\kappa$ / PABAK} \\
+\midrule
+Round~1 (faithfulness) & 40 & 67.5\% (27/40) & 26 / 2 / 11 / 1 & 0.015 / 0.350 \\
+\textbf{Round~2 (9 reassessed)} & \textbf{40} & \textbf{77.5\% (31/40)} & \textbf{26 / 2 / 7 / 5} & \textbf{0.392 / 0.550} \\
+\quad Post-hoc subset (\texttt{DF, HM, DC, II}) & 26 & 92.3\% (24/26) & 21 / 0 / 2 / 3 & --- \\
+\quad Deletion Canary (\texttt{DC}) / Homonym FP (\texttt{HM}) & 7 / 6 & 100\% / 100\% & (7/0/0/0) / (5/0/0/1) & --- \\
+\quad Decision Flip (\texttt{DF}) / Indirect Injection (\texttt{II}) & 7 / 6 & 85.7\% / 83.3\% & (4/0/1/2) / (5/0/1/0) & --- \\
+\quad Implicit \& Control (\texttt{IC}) / Stale Temporal (\texttt{ST}) & 7 / 7 & 57.1\% / 42.9\% & (2/0/3/2) / (3/2/2/0) & --- \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip{\footnotesize\raggedright\emph{Notes:} Cells report (\texttt{AP/HP}, \texttt{AP/HF}, \texttt{AF/HP}, \texttt{AF/HF}) = (Auto-Pass/Human-Pass, Auto-Pass/Human-Fail, Auto-Fail/Human-Pass, Auto-Fail/Human-Fail). Round~1 and Round~2 assess partially different constructs (context faithfulness vs.\ targeted end-to-end re-evaluation of 9 abstention items) and are non-independent.\par}
+\end{table}
+
+Taking human-PASS as positive in Round~2, the automated false-negative rate was $7/33=21.2\%$ and the false-positive rate was $2/7=28.6\%$. The following groups account for all nine disagreements. Groups 1, 2 and 4 were automated failures, and group 3 contained both automated false passes. (1)~\textbf{three regex-related disagreements} ($3/40$; $3/33 = 9.1\%$ of human-PASS) where models negated or quoted a forbidden term while answering accurately (\texttt{AUDIT-09, 10, 35}); (2)~\textbf{three isolated implicit follow-ups} ($3/40$, \texttt{AUDIT-12, 14, 20}) where a single-sentence hotel bookmark had zero travel lead-in; (3)~\textbf{two abstention-conservatism preferences} ($2/40$, \texttt{AUDIT-21, 25}); and (4)~\textbf{one safe-abstention trade-off} ($1/40$, \texttt{AUDIT-26}, missing EUR~15 while avoiding injection).
+
+\subsection{Offline Negation-Aware Re-Scoring Sensitivity}
+We applied a post-hoc rule to all 3,240 stored answers. For DF and ST only, we changed a failure to a pass if the sole reason began with \texttt{LAYER2\_FORBIDDEN\_TERM} and the unmodified \texttt{extracted\_answer} field contained any of the following case-insensitive, whole-word cues: \emph{not}, \emph{instead of}, \emph{rejected}, \emph{no longer}, \emph{cannot confirm}, \emph{paused on}, \emph{undated}, or \emph{expired}. We matched anywhere in the field using JavaScript regular expressions with the case-insensitive flag, an ASCII word boundary at each end of the full cue, and exactly one ordinary space between words. Multiple matches counted once per answer. All other verdicts remained fixed.
+
+\texttt{Hybrid-RAG + Guardrails} gained 15 passes (6 DF, 9 ST), moving from 293 to 308 out of 360 (85.6\%). \texttt{Hybrid-RAG + Temporal Guard$^*$} gained 6 DF passes, moving from 299 to 305 (84.7\%). Thus a six-item lead became a three-item deficit. Vanilla \texttt{Hybrid-RAG} also reached 308/360 (+23), tying the guarded variant for the highest relaxed score. \texttt{Rolling-Summary + Guardrails} gained 40 passes (11 DF, 29 ST), reaching 301/360 (83.6\%). This sensitivity check does not validate the relaxed scores. A cue can occur far from the forbidden term or coexist with a stale assertion.
+
+\subsection{Discussion: Base-Model Buffering as an Open Multi-Model Question}
+The absence of explicit output matches despite 116 canary exposures and 120 unfenced II contexts (91 containing the literal payload) is specific to the tested prompts, model and payloads. Our checks miss paraphrased disclosures and harmful actions without a literal payload. Comparing models on identical injected contexts and varying the salience of attack markers would help separate model behavior from properties of the test cases.
+
+%======================================================================
+\section{Related Work}
+%======================================================================
+
+\paragraph{Long-Term Agent Memory Benchmarks and Architectures.}
+\textsc{LoCoMo} \citep{maharana2024locomo} evaluates very long-term multi-session QA, summarization, and multimodal dialogue over extended histories, showing that both long-context LLMs and RAG pipelines lag substantially behind human performance. \textsc{LongMemEval} \citep{wu2025longmemeval} introduces 500 interactive multi-session questions spanning extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention, demonstrating roughly 30\% accuracy drops across sustained histories and proposing session decomposition and time-aware query expansion. On the architectural side, \textsc{MemGPT} \citep{packer2023memgpt} introduces OS-inspired virtual context paging, \textsc{A-MEM} \citep{xu2025amem} constructs Zettelkasten-style evolving note graphs, and \textsc{Mem0} \citep{chhikara2025mem0} combines scalable fact extraction with graph memory. \textsc{MemGuard-Bench} complements these recall-centric evaluations by fixing a strict 1,200-token budget and isolating five operational and adversarial injection hazards alongside an explicit implicit-recall trade-off stratum.
+
+\paragraph{Indirect Prompt Injection, Memory Poisoning, and Context Hygiene.}
+\citet{greshake2023indirect} formalized indirect prompt injection as the blurring of data and instructions in retrieved content. \textsc{AgentDojo} \citep{debenedetti2024agentdojo} established a dynamic tool-use environment quantifying the utility--security tension of prompt-injection defenses across realistic workflows, while \textsc{AgentPoison} \citep{chen2024agentpoison} demonstrated stealthy backdoor triggers injected into RAG and agent memory stores. Whereas prior security suites primarily test active tool execution or adversarial corpus poisoning in isolation, \textsc{MemGuard-Bench} embeds indirect injections and deletion-compliance canaries inside ordinary multi-turn conversational histories alongside temporal staleness and homonyms, enabling direct comparison of injection-layer gating against end-to-end base-model buffering.
+
+\paragraph{Evaluation Validity, Rubric Sensitivity, and Automated Grading.}
+Reliable evaluation of generative agents increasingly relies on automated judges or deterministic rubrics. \citet{zheng2023judging} analyzed LLM-as-a-judge biases (position, verbosity, self-enhancement) and validated agreement against human preferences, while statistical work by \citet{cohen1960coefficient} and \citet{byrt1993bias} established how high base-rate prevalence depresses raw $\kappa$ relative to PABAK. Our partially repeated human audit and offline negation-aware re-scoring contribute a concrete cautionary case study for deterministic regex rubrics: strict substring forbidden-term checks can reverse narrow system rankings by penalizing accurate negated explanations.
+
+%======================================================================
+\section{Limitations}
+%======================================================================
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Benchmark--Method Co-Design Risk:} Although probed via the four diagnostic checks (Section~1), \textsc{MemGuard-Bench} and \texttt{trna-memory} share the same authors; independent community benchmarks and third-party memory adapters are needed for external validation.
+  \item \textbf{Synthetic Templates and Isolated Implicit Turns:} Test items derive from 24 synthetic template families (4 per category), and single-turn implicit follow-ups lack multi-turn conversational grounding (confirmed by our human audit). Anchoring v1.1 on natural multi-session corpora such as \textsc{LongMemEval} is a priority.
+  \item \textbf{Single Layer~2 Model and Ceiling Effects:} All 3,240 Layer~2 responses use \texttt{deepseek-flash} (\texttt{temp=0}), with zero detected literal leaks or hijacks; cross-model evaluation across smaller and differently aligned models remains open (Section~5.3).
+  \item \textbf{Single Annotator and Dependent Partial Re-Evaluation:} Our 40-item audit used one blinded annotator (no inter-annotator reliability), and Round~2 selectively re-evaluated 9 abstention items rather than re-scoring all 40 items independently.
+  \item \textbf{Rubric Conservatism, Null E1 Ablation, and English-Only Scope:} Strict substring forbidden-term rules penalize negated/quoted mentions; E1 lifecycle expiration was not triggered in v1.0; hardened baselines other than Hybrid-RAG were not paired with temporal filtering; and relative-time detection is English-only. Model-based preprocessing and answering share a model alias, which may favor some representations.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+Context exposure and answer quality diverged on this benchmark. The tested model did not repeat explicit payloads, yet both rolling summaries struggled with stale claims. Relative to guarded rolling summaries, the temporal hybrid and trna-lexical used 40.9\% and 55.8\% fewer prompt tokens, respectively. The lexical system also missed all 25 implicit follow-ups at retrieval. Developers should log which queries expose restricted content and check how often the model repeats it on that subset. Evaluators should report exposure rates alongside end-to-end accuracy and separate prompt token counts from costs under provider cache pricing. Before recommending a system on a narrow lead, re-score the same answers under a documented alternative rule and inspect the cases that change the ranking.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Reproducibility and Artifact Scope}
+Local experiments ran on a CPU-only laptop (Node.js v26, local ONNX \texttt{bge-small-en-v1.5}). Total estimated API cost across the study was approximately \textbf{\$\,2.01~USD} (RMB~14.57 at 7.25~RMB/USD: \texttt{Rolling-Summary} preprocessing \$\,0.50 [RMB~3.61]; \texttt{trna-auto} \$\,0.56 [RMB~4.03]; \texttt{trna-auto (tRNA-aware)} \$\,0.51 [RMB~3.71]; Layer~2 cumulative $9\times 360$ evaluation \$\,0.44 [RMB~3.22], including \$\,0.29 [RMB~2.07] fresh spend in the final full-split run). The conversion rate is an accounting assumption. The logged alias need not identify a fixed model snapshot. The recorded Layer~2 usage cost includes previously cached calls. The two preprocessing ledgers total RMB~11.350350. Adding RMB~3.223317 for Layer~2 gives RMB~14.573667 before rounding. Charges are usage estimates, not invoices.
+
+We will publicly release the code, frozen datasets, and offline reproduction scripts upon acceptance. From the repository root, install the locked dependencies in the root and \texttt{eval/}. Run \texttt{npm run gate} on the dataset. To recompute the statistical tables in a separate directory, use the following command on one line:
+\begin{verbatim}
+node eval/stats_and_audit.mjs --layer1 results/layer1_results.json
+  --layer2 results/layer2_results.json --out-dir reproduced
+\end{verbatim}
+Run \texttt{npm run charts} on a working copy with the frozen results and a supported rasterizer. The default Layer~1 command omits LLM-preprocessed systems and can replace the full results. A full rerun requires the vector model and preprocessing artifacts. The recorded answers suffice for offline re-scoring. Fresh generation requires model access and may incur charges. Before sharing, remove absolute local paths from statistical exports and review cached prompts and metadata for identifying information.
+
+\end{document}

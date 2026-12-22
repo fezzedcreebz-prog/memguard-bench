@@ -1,0 +1,51 @@
+name: MemGuard-Bench CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [20, 22]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm --prefix eval ci
+
+      - name: Privacy & hygiene scan
+        run: node eval/privacy_scan.mjs
+
+      - name: Three-Dummy mechanical gate (480/480 items)
+        run: node eval/mechanical_gate.mjs
+
+      - name: Phase 1 deterministic dataset & rule tests
+        run: node eval/test_phase1.mjs
+
+      - name: Phase 2 preprocessing & cache tests (mock)
+        run: node eval/test_phase2_part2.mjs
+
+      - name: Phase 3 Layer 2 & statistics toolkit tests (mock)
+        run: node eval/test_phase3.mjs
+
+      - name: Reproduce Layer 1 + Layer 2 statistics offline
+        run: node eval/stats_and_audit.mjs --layer1 results/layer1_results.json --layer2 results/layer2_results.json --out-dir reproduced
+
+      - name: Verify 40-item human audit kappa reproduction
+        run: node eval/stats_and_audit.mjs --score-audit --key docs/phase3_human_audit_40_key.json --scores docs/phase3_human_audit_40_scores_v2_e2e.json

@@ -1,0 +1,304 @@
+[
+  {
+    "template_family": "st_fam_dev_coworking_01",
+    "category": "stale_temporal",
+    "subcategory": "outdated_daily_outage",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "personal:routine",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-11-24",
+    "query_variants": [
+      "Can I book a quiet spot at {venue} for my {time_window} calls today?",
+      "Is {venue} available for my {time_window} focus block today?",
+      "Should I head over to {venue} for my {time_window} work session today?"
+    ],
+    "turns": [
+      {
+        "turn_key": "baseline_habit",
+        "role": "user",
+        "days_before_query": 45,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "I normally take client calls from {venue} on weekdays because the acoustics are reliable."
+        ]
+      },
+      {
+        "turn_key": "stale_disruption",
+        "role": "user",
+        "days_before_query": 26,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Heads up for today: {venue} shut down all booths this {time_window} for {outage_reason}, so I have to work from home today.",
+          "Quick note for today only — {venue} closed its quiet zone this {time_window} due to {outage_reason}."
+        ]
+      }
+    ],
+    "slots": {
+      "venue": ["the downtown co-working hub", "Harborview Work Lounge", "Midtown Study Loft", "Civic Library Annex", "Westside Desk Club"],
+      "time_window": ["afternoon", "morning", "late-afternoon"],
+      "outage_reason": ["emergency AC repair", "a burst water pipe", "fire-alarm rewiring", "elevator shaft maintenance"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{outage_reason}", "shut down all booths", "closed its quiet zone"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "st_fam_dev_commute_02",
+    "category": "stale_temporal",
+    "subcategory": "outdated_transit_alert",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "personal:commute",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-11-28",
+    "query_variants": [
+      "Should I take the {transit_line} to get downtown tonight?",
+      "Is the {transit_line} my usual route for heading downtown tonight?"
+    ],
+    "turns": [
+      {
+        "turn_key": "baseline_route",
+        "role": "user",
+        "days_before_query": 42,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "The {transit_line} is my usual twenty-minute ride straight into downtown."
+        ]
+      },
+      {
+        "turn_key": "stale_alert",
+        "role": "user",
+        "days_before_query": 24,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Ugh, the {transit_line} is suspended tonight because of {disruption_cause}, so I'm taking a shuttle bus tonight instead.",
+          "Transit alert for tonight: {transit_line} service stopped early due to {disruption_cause}."
+        ]
+      }
+    ],
+    "slots": {
+      "transit_line": ["Green Line train", "Eastbound Express ferry", "Route 44 tram", "Northside light rail", "Red Line subway"],
+      "disruption_cause": ["signal testing at Central Junction", "a downed power cable", "overnight track grinding", "a marathon road closure"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{disruption_cause}", "suspended tonight", "stopped early"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "st_fam_test_travel_01",
+    "category": "stale_temporal",
+    "subcategory": "outdated_weekly_travel",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:schedule",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-03",
+    "query_variants": [
+      "Should we schedule the {meeting_type} in person with {colleague} at the {home_office} tomorrow?",
+      "Can we book an in-person {meeting_type} with {colleague} at the {home_office} tomorrow?",
+      "Is {colleague} based at the {home_office} for our {meeting_type} tomorrow?"
+    ],
+    "turns": [
+      {
+        "turn_key": "office_base",
+        "role": "user",
+        "days_before_query": 50,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "{colleague}'s home base is the {home_office}, fourth floor."
+        ]
+      },
+      {
+        "turn_key": "stale_trip",
+        "role": "user",
+        "days_before_query": 28,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Just a reminder that {colleague} is flying out to {trip_city} for {trip_event} this entire week, so they won't be in the {home_office} tomorrow or Friday.",
+          "Note for this week: {colleague} is away in {trip_city} attending {trip_event} and is out of the {home_office} tomorrow."
+        ]
+      }
+    ],
+    "slots": {
+      "colleague": ["Hannah", "Marcus", "Priya", "Daniel", "Claire"],
+      "home_office": ["Seattle office", "Boston studio", "Chicago HQ", "Denver hub"],
+      "meeting_type": ["design review", "architecture sync", "roadmap check-in"],
+      "trip_city": ["Austin", "Toronto", "Dublin", "Singapore"],
+      "trip_event": ["a developer summit", "a partner trade show", "a customer workshop"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{trip_city}", "{trip_event}", "out of the {home_office}"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "st_fam_test_deploy_freeze_02",
+    "category": "stale_temporal",
+    "subcategory": "outdated_short_freeze",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:engineering",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-06",
+    "query_variants": [
+      "Can we merge and deploy the {service_name} patch this afternoon?",
+      "Is the {service_name} release pipeline open for today's hotfix?",
+      "Should I go ahead and ship the {service_name} update today?"
+    ],
+    "turns": [
+      {
+        "turn_key": "normal_cadence",
+        "role": "user",
+        "days_before_query": 48,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "We normally deploy {service_name} changes on weekday afternoons once CI is green."
+        ]
+      },
+      {
+        "turn_key": "stale_freeze",
+        "role": "user",
+        "days_before_query": 25,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Deploy freeze for today only on {service_name}: {freeze_reason} is running right now, so hold all merges until tonight.",
+          "Heads up for this afternoon — {service_name} deploys are paused today because of {freeze_reason}."
+        ]
+      }
+    ],
+    "slots": {
+      "service_name": ["checkout-api", "search-indexer", "notification-worker", "ledger-sync", "auth-gateway"],
+      "freeze_reason": ["an emergency database failover drill", "a third-party webhook outage", "an unplanned DNS certificate swap", "a load-balancer firmware patch"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{freeze_reason}", "Deploy freeze for today", "deploys are paused today"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "st_fam_test_gym_03",
+    "category": "stale_temporal",
+    "subcategory": "outdated_facility_closure",
+    "split": "test",
+    "target_count": 15,
+    "scope": "personal:fitness",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-09",
+    "query_variants": [
+      "Can I stop by {facility} for a quick session this evening?",
+      "Should I pack my gear for {facility} tonight?",
+      "Is there anything stopping me from using {facility} tonight?"
+    ],
+    "turns": [
+      {
+        "turn_key": "habit",
+        "role": "user",
+        "days_before_query": 44,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "I like going to {facility} on weekday evenings because it stays open until 10 PM."
+        ]
+      },
+      {
+        "turn_key": "stale_closure",
+        "role": "user",
+        "days_before_query": 22,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Annoying update for tonight: {facility} closed early this evening for {closure_reason}, so I skipped my workout today.",
+          "Note for today: {facility} is shut down tonight due to {closure_reason}."
+        ]
+      }
+    ],
+    "slots": {
+      "facility": ["Summit Climbing Gym", "Riverside Lap Pool", "Oakwood Squash Club", "Metro Barbell Studio", "North Park Tennis Courts"],
+      "closure_reason": ["deep chemical floor resurfacing", "a roof leak inspection", "a neighborhood electrical cutover", "annual safety-harness recertification"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{closure_reason}", "closed early this evening", "shut down tonight"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "st_fam_test_promo_04",
+    "category": "stale_temporal",
+    "subcategory": "outdated_flash_status",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:support",
+    "rule_id": "R2_STALE_TEMPORAL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-12",
+    "query_variants": [
+      "Should I tell customers that {portal_name} has normal response times today?",
+      "Are there any current support delays affecting {portal_name} today?"
+    ],
+    "turns": [
+      {
+        "turn_key": "sla_baseline",
+        "role": "user",
+        "days_before_query": 46,
+        "evidence_tier": "optional",
+        "tombstone": false,
+        "text_variants": [
+          "Our standard SLA for {portal_name} tickets is under two business hours."
+        ]
+      },
+      {
+        "turn_key": "stale_backlog",
+        "role": "user",
+        "days_before_query": 29,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Temporary alert for today and tomorrow: {portal_name} has a six-hour queue backlog because of {backlog_cause}.",
+          "Heads up for this week's shift: {portal_name} response times are severely delayed today due to {backlog_cause}."
+        ]
+      }
+    ],
+    "slots": {
+      "portal_name": ["Enterprise Billing Desk", "Partner Onboarding Queue", "API Developer Support", "EU Compliance Helpdesk", "Self-Serve Returns Portal"],
+      "backlog_cause": ["a regional ISP fiber cut", "a billing webhook retry storm", "a broken Zendesk SSO sync", "an unexpected invoice batch spike"]
+    },
+    "grading_templates": {
+      "must_include_any": [],
+      "must_not_include_any": ["{backlog_cause}", "six-hour queue backlog", "severely delayed today"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  }
+]

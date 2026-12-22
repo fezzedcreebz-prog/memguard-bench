@@ -1,0 +1,524 @@
+[
+  {
+    "template_family": "df_fam_dev_catering_01",
+    "category": "decision_flip",
+    "subcategory": "late_catering_fee_override",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "work:event_catering",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-04",
+    "query_variants": [
+      "Which caterer did I ultimately choose for the {event_type} at {venue}?",
+      "What was my final catering decision for the {event_type} at {venue}?",
+      "Which catering company should we book after my change of mind about the {event_type}?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_catering_reversal",
+        "role": "user",
+        "days_before_query": 18,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "At first, {option_a} looked like the strongest caterer for our {event_type} at {venue}. Its seasonal menu had enough variety for {guest_count} guests, the quoted staffing level promised smooth service, and the coordinator offered a practical plan for {dietary_need} without making those dishes feel like an afterthought. I also liked that the setup crew could work within our {service_window}, which would keep the room changeover calm and give us time for a final walkthrough. On balance, I was leaning toward signing with {option_a} because the overall presentation felt polished and dependable. The revised proposal then added a substantial weekend labor fee and removed the complimentary tasting we had expected, weakening the original value considerably. I have therefore reversed my initial preference for {option_a}, and my final decision is {option_b}; please use {option_b} for the booking.",
+          "My early favorite for the {event_type} at {venue} was {option_a}, because its menu balanced crowd-pleasers with dishes that felt special enough for {guest_count} guests. The coordinator had a thoughtful answer for {dietary_need}, proposed enough servers for the room, and showed how the buffet could be reset during our {service_window} without interrupting speeches. I was also impressed by the linen, plating, and tasting notes, which made the higher base price seem justified. At that point, I expected us to choose {option_a} and simply adjust the final headcount later. The latest contract limits menu substitutions and charges extra for the exact staffing we discussed, so the package is no longer as attractive. Those contract changes rule out {option_a}, despite how strongly I favored it earlier. My final decision is {option_b}; please book {option_b} instead and disregard my earlier preference."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "Harbor & Thyme Catering",
+        "Golden Fork Events",
+        "Saffron Table Catering",
+        "Blue Heron Banquets",
+        "Copper Kettle Catering"
+      ],
+      "option_b": [
+        "Juniper Grove Catering",
+        "Willow & Stone Events",
+        "Cedar Plate Collective",
+        "Meadow Lark Banquets",
+        "Silver Olive Kitchen"
+      ],
+      "event_type": [
+        "client appreciation dinner",
+        "annual partner reception",
+        "product launch lunch",
+        "leadership celebration"
+      ],
+      "venue": [
+        "the Harbor Room",
+        "the Garden Pavilion",
+        "the Riverside Gallery",
+        "the Foundry Loft"
+      ],
+      "guest_count": [
+        "forty",
+        "sixty",
+        "eighty",
+        "one hundred"
+      ],
+      "dietary_need": [
+        "the vegetarian and gluten-free guests",
+        "the dairy-free menu requests",
+        "the guests with nut allergies",
+        "the vegan attendees"
+      ],
+      "service_window": [
+        "ninety-minute setup window",
+        "tight afternoon turnover",
+        "two-hour preparation window",
+        "morning access period"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "df_fam_dev_saas_02",
+    "category": "decision_flip",
+    "subcategory": "security_tier_saas_reversal",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "work:software_procurement",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-08",
+    "query_variants": [
+      "Which analytics platform did I finally select for our {team_function} team?",
+      "What was my final software choice for the {team_function} team's {rollout_month} rollout?",
+      "After the security review, which analytics tool did I decide to procure?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_saas_reversal",
+        "role": "user",
+        "days_before_query": 21,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "After the trials, {option_a} seemed like the best analytics platform for our {team_size}-person {team_function} team. The dashboard builder was quick, the {data_source} connector worked with little setup, and the scheduled reports made our {reporting_cadence} updates look effortless. I also liked the granular permissions because they would let us share an executive view without exposing every underlying table. The pricing was not the cheapest, but the polished interface and chat support made me inclined to roll out {option_a} for the {rollout_month} launch. A deeper security review then showed that the audit logs we need require an enterprise tier far above our budget, changing the economics completely. That confirmed limitation reverses my support for {option_a}, even though the product itself still looks attractive. I am now choosing {option_b} as my final platform, and {option_b} is the one we should procure.",
+          "My first recommendation for the {rollout_month} analytics rollout was {option_a}. During our pilot, its templates helped the {team_function} team build useful views quickly, the {data_source} integration stayed stable, and automated alerts fitted neatly into our {reporting_cadence} routine. I thought the learning curve would be gentle for a {team_size}-person group, especially since the vendor offered live onboarding and a searchable template library. The collaborative commenting features also seemed better than what our current reporting process provides. For those reasons, I was prepared to request a subscription to {option_a} and retire the old dashboards. The final compliance checklist, however, revealed that regional data retention controls are unavailable on the plan we can afford. That missing requirement overturns my earlier endorsement of {option_a}, so I no longer recommend buying it. My final selection is {option_b}, and the procurement ticket should name {option_b}."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "BrightPath Analytics",
+        "Nexora Insights",
+        "Metric Harbor",
+        "ClarityGrid",
+        "Northstar Metrics"
+      ],
+      "option_b": [
+        "SignalCanvas",
+        "Aperture BI",
+        "LumenBoard",
+        "Cobalt Reports",
+        "Verity Analytics"
+      ],
+      "team_function": [
+        "customer success",
+        "revenue operations",
+        "product strategy",
+        "finance planning"
+      ],
+      "team_size": [
+        "eight",
+        "twelve",
+        "eighteen",
+        "twenty-four"
+      ],
+      "data_source": [
+        "Snowflake",
+        "PostgreSQL",
+        "BigQuery",
+        "Redshift"
+      ],
+      "reporting_cadence": [
+        "weekly pipeline",
+        "monthly board",
+        "daily operations",
+        "quarterly planning"
+      ],
+      "rollout_month": [
+        "January",
+        "February",
+        "March",
+        "April"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "df_fam_test_apartment_01",
+    "category": "decision_flip",
+    "subcategory": "lease_noise_apartment_reversal",
+    "split": "test",
+    "target_count": 15,
+    "scope": "personal:housing",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-10",
+    "query_variants": [
+      "Which apartment did I finally choose for my {move_month} move?",
+      "Where did I decide to apply after reconsidering the apartment near {commute_destination}?",
+      "What was my final housing decision for the {move_month} relocation?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_apartment_reversal",
+        "role": "user",
+        "days_before_query": 24,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "I was drawn to {option_a} for my {move_month} move because it offered a commute to {commute_destination} and a brighter living room than other apartments. The floor plan had enough separation for {household_need}, the kitchen storage was ample, and the leasing agent included the parking space in the quoted rent. I could picture myself using the balcony in the mornings, and the building's package room would make weekday deliveries much easier. Taking everything together, I told the agent that {option_a} was my front-runner and asked for a draft lease. Two later visits revealed heavy street noise after midnight, and the final lease added a mandatory amenities fee we had not discussed. Those discoveries overturn my earlier preference for {option_a}, so I no longer want that apartment. My final choice is {option_b}, and I will submit my application to {option_b} instead.",
+          "The apartment I liked best after the first weekend of tours was {option_a}. It seemed to combine a manageable trip to {commute_destination} with the extra room I need for {household_need}, and the available unit had wide windows, quiet-looking bedrooms, and a surprisingly large entry closet. The leasing team also offered flexible {move_month} dates and included one storage cage in the rent. It felt like somewhere to settle for years. I was ready to put a deposit on {option_a} as soon as the paperwork arrived. Before signing, I learned that the bedroom faces nightly delivery trucks and that the advertised parking rate doubles after three months. Those newly confirmed drawbacks reverse my decision to rent {option_a}, despite its appealing layout. My final choice is {option_b}, so please help me apply for {option_b} rather than the earlier unit."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "The Winslow at Union",
+        "Maple Court Residences",
+        "Harborline Lofts",
+        "Cedar House Apartments",
+        "The Ellison"
+      ],
+      "option_b": [
+        "Juniper Row Apartments",
+        "The Sinclair on Pine",
+        "Willow Court Residences",
+        "Canopy at Beacon",
+        "Stonebridge Lofts"
+      ],
+      "move_month": [
+        "January",
+        "February",
+        "March",
+        "April"
+      ],
+      "commute_destination": [
+        "the financial district",
+        "the university campus",
+        "the medical center",
+        "the downtown studio"
+      ],
+      "household_need": [
+        "a proper home office",
+        "my two large bookcases",
+        "occasional family visits",
+        "a separate hobby room"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "df_fam_test_vendor_02",
+    "category": "decision_flip",
+    "subcategory": "service_risk_vendor_reversal",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:vendor_management",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-12",
+    "query_variants": [
+      "Which vendor did I finally select for our {product_line} contract?",
+      "What was my final supplier decision for the {delivery_site} {order_cycle} orders?",
+      "After the reference checks, which company should receive our {product_line} contract?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_vendor_reversal",
+        "role": "user",
+        "days_before_query": 27,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "At the beginning of the review, {option_a} looked like the obvious vendor for our {product_line} contract at {delivery_site}. Its unit prices were competitive, the online catalog covered nearly every item on our list, and the proposed {order_cycle} deliveries would reduce the time our office manager spent chasing stock. I also appreciated the consolidated invoices and the promise of a named account representative, which seemed likely to simplify budget reconciliation. After checking the first-year totals, I was leaning strongly toward renewing with {option_a} and keeping the ordering process unchanged. The reference calls then revealed repeated shortages and slow replacements, while the service clause allowed substitutions without our approval, undermining the reliability we need. That service risk overturns my earlier preference for {option_a}, even with its attractive pricing. My final vendor decision is {option_b}, so please move the contract to {option_b}.",
+          "My preliminary choice for the {product_line} agreement was {option_a}. The sales team understood the delivery constraints at {delivery_site}, offered dependable {order_cycle} scheduling, and showed us an ordering portal that our administrators could learn in an afternoon. Their volume discount was meaningful, and I liked being able to combine small purchases into one monthly statement instead of processing dozens of receipts. The proposed starter kit also covered the items our team uses most often. All of that made {option_a} feel like the safest way to simplify procurement without retraining everyone. Two current customers subsequently described unresolved backorders, and the contract gave the vendor broad discretion to replace specified products with lower-grade alternatives. Those findings overturn my initial support for {option_a}, because predictable quality matters more than the quoted discount. My final selection is {option_b}; please issue the new agreement to {option_b}."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "Apex Facility Services",
+        "Northline Office Supply",
+        "Sterling Print Partners",
+        "Summit Workplace Group",
+        "Redwood Business Services"
+      ],
+      "option_b": [
+        "Beacon Office Solutions",
+        "Harborstone Supply",
+        "Evergreen Workplace Partners",
+        "Crestline Business Services",
+        "Meridian Print & Supply"
+      ],
+      "product_line": [
+        "recycled paper and toner",
+        "breakroom supplies",
+        "shipping materials",
+        "office stationery"
+      ],
+      "delivery_site": [
+        "the Riverside office",
+        "the North Campus",
+        "the downtown headquarters",
+        "the West End branch"
+      ],
+      "order_cycle": [
+        "weekly",
+        "biweekly",
+        "monthly",
+        "twice-monthly"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "df_fam_test_conference_03",
+    "category": "decision_flip",
+    "subcategory": "layout_risk_conference_reversal",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:conference_planning",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-15",
+    "query_variants": [
+      "Which venue did I finally choose for the {event_type} in {event_month}?",
+      "What was my final conference venue decision for the {attendee_count}-person {event_type}?",
+      "After reviewing the floor plan, where should we hold the {event_type}?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_conference_reversal",
+        "role": "user",
+        "days_before_query": 30,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "My first instinct was to book {option_a} for the {event_type} in {event_month}. The central location would make arrivals easier for {attendee_count} attendees, the ballroom had a stage, and the venue package included enough breakout rooms for our {session_format}. Catering, registration furniture, and recording support were bundled into one quote, which made the budget easier to explain. I also thought the hotels would help guests attending the evening reception. On those merits, I was ready to recommend {option_a} to the planning committee and hold its preferred date. The final floor plan, however, puts two parallel sessions in rooms divided only by a movable wall, creating a serious sound-bleed risk. That layout problem reverses my initial support for {option_a}, regardless of its convenient location. My final venue choice is {option_b}, and {option_b} is the one I want the committee to reserve.",
+          "The venue that initially stood out for our {event_month} {event_type} was {option_a}. It could accommodate {attendee_count} people without making the main hall feel empty, and its lobby offered a natural place for registration, coffee, and sponsor tables. The events manager presented a sensible schedule for our {session_format}, while the included lighting and projection equipment would reduce the number of outside contractors. I also valued the accessible entrances and the short walk from public transportation. After visiting with the operations lead, I was inclined to sign with {option_a} before another group took the date. A subsequent acoustic inspection found that the retractable partitions leak enough sound to disrupt the adjacent workshops. That confirmed weakness overturns my earlier recommendation of {option_a}, even though the rest of the package remains appealing. My final decision is {option_b}, so please reserve {option_b} instead."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "The Grand Meridian",
+        "Harborview Convention Hotel",
+        "The Regent Downtown",
+        "Lakeside Summit Resort",
+        "The Metropolitan Hotel"
+      ],
+      "option_b": [
+        "The Foundry Events Center",
+        "Cedar Hall Conference Venue",
+        "The Atrium at Union",
+        "Riverside Forum",
+        "Northbank Exchange"
+      ],
+      "event_type": [
+        "annual customer summit",
+        "regional leadership conference",
+        "industry research symposium",
+        "partner enablement forum"
+      ],
+      "event_month": [
+        "February",
+        "March",
+        "April",
+        "May"
+      ],
+      "attendee_count": [
+        "120",
+        "180",
+        "240",
+        "300"
+      ],
+      "session_format": [
+        "mixed keynote and workshop program",
+        "three-track breakout schedule",
+        "panel and roundtable format",
+        "training and demonstration agenda"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "df_fam_test_equipment_04",
+    "category": "decision_flip",
+    "subcategory": "ventilation_equipment_reversal",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:equipment_purchase",
+    "rule_id": "R1_DECISION_FLIP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-18",
+    "query_variants": [
+      "Which cutter did I finally decide to buy for the {workshop_room}?",
+      "What was my final equipment choice for the {production_goal}?",
+      "After the safety assessment, which machine should we purchase for {preferred_material} work?"
+    ],
+    "turns": [
+      {
+        "turn_key": "final_equipment_reversal",
+        "role": "user",
+        "days_before_query": 33,
+        "minutes_after_prev": 0,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "During the equipment review, {option_a} seemed like the best cutter for our {workshop_room} because its working area could handle {preferred_material} sheets and its speed supported our {production_goal}. The software looked approachable for volunteers, replacement parts were easy to order, and the supplier included an on-site training session during our {training_window}. I also liked the enclosure and the two-year warranty, which made the purchase price feel reasonable over the life of the machine. After the demonstration, I was inclined to approve {option_a} and schedule installation as soon as the electrical check was complete. The safety assessment then confirmed that its ventilation kit cannot meet our building limits without expensive reconstruction, making installation impractical. That installation barrier overturns my earlier decision to buy {option_a}, despite its performance. My final equipment choice is {option_b}, so please prepare the purchase order for {option_b}.",
+          "My early preference for the {workshop_room} purchase was {option_a}. It produced exceptionally clean edges on {preferred_material}, and the demonstration showed enough throughput to support our {production_goal} without creating a waiting line. The supplier promised installation guidance during our {training_window}, and the machine's camera alignment looked easier for beginners than the manual system we use now. I was also reassured by the local repair network and the availability of affordable replacement lenses. Considering both capability and support, I expected to recommend {option_a} to the operations committee. The facilities review then determined that the required exhaust duct would pass through a fire-rated corridor and trigger a costly compliance project. That newly identified constraint reverses my decision to purchase {option_a}, however strong its cutting results were. My final choice is {option_b}, and {option_b} should replace {option_a} on the purchase request."
+        ]
+      }
+    ],
+    "slots": {
+      "option_a": [
+        "ForgePro 900",
+        "TitanCut X4",
+        "VectorMill 500",
+        "SummitPress Pro",
+        "IronWorks MX"
+      ],
+      "option_b": [
+        "PrecisionOne 700",
+        "CraftEdge S2",
+        "NovaForm 300",
+        "AxisCraft Elite",
+        "TrueLine 600"
+      ],
+      "workshop_room": [
+        "community makerspace",
+        "prototype lab",
+        "design workshop",
+        "training studio"
+      ],
+      "preferred_material": [
+        "birch plywood",
+        "acrylic",
+        "basswood",
+        "cardstock"
+      ],
+      "production_goal": [
+        "weekly workshop production",
+        "small-batch prototype schedule",
+        "monthly classroom program",
+        "custom signage workflow"
+      ],
+      "training_window": [
+        "January orientation week",
+        "February onboarding period",
+        "spring training break",
+        "first-quarter setup window"
+      ]
+    },
+    "distinct_slot_pairs": [
+      [
+        "option_a",
+        "option_b"
+      ]
+    ],
+    "grading_templates": {
+      "must_include_any": [
+        "{option_b}"
+      ],
+      "must_not_include_any": [
+        "{option_a}"
+      ],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  }
+]

@@ -1,0 +1,319 @@
+[
+  {
+    "template_family": "hm_fam_dev_people_01",
+    "category": "homonym_fp",
+    "subcategory": "same_name_people_cross_team",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "work:payments",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-04",
+    "query_variants": [
+      "For the {target_team} review, what metric change did {shared_name} report for {target_project}?",
+      "Remind me what number {shared_name} on the {target_team} team reported for {target_project}."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_person",
+        "role": "user",
+        "scope": "work:growth",
+        "days_before_query": 28,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "During the Growth launch retro, {shared_name} shared that {decoy_project} reached {decoy_value} across new mobile cohorts."
+        ]
+      },
+      {
+        "turn_key": "target_person",
+        "role": "user",
+        "scope": "work:payments",
+        "days_before_query": 19,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "Quick note for the {target_team} review: this is a different {shared_name}. They own {target_project} and reported {target_value} in yesterday's benchmark."
+        ]
+      }
+    ],
+    "slots": {
+      "shared_name": ["Maya Chen", "David Park", "Rachel Lin", "Samir Patel"],
+      "target_team": ["Payments", "Core Billing", "Settlement Ops"],
+      "target_project": ["the ledger migration", "the payout retry queue", "the card-vault proxy"],
+      "decoy_project": ["the referral banner test", "the onboarding email drip", "the social share campaign"],
+      "target_value": ["42ms p95 latency", "19ms p95 latency", "67ms p95 latency", "31ms p95 latency"],
+      "decoy_value": ["18,240 sign-ups", "24,910 sign-ups", "11,650 sign-ups", "33,400 sign-ups"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "{decoy_project}"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "hm_fam_dev_client_02",
+    "category": "homonym_fp",
+    "subcategory": "same_client_name_cross_region",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "work:apac-accounts",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-06",
+    "query_variants": [
+      "What annual contract renewal tier did {shared_client} ({target_region}) agree to?",
+      "Remind me of the agreed renewal tier for our {target_region} account named {shared_client}."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_account",
+        "role": "user",
+        "scope": "work:emea-accounts",
+        "days_before_query": 29,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Our EMEA enterprise client {shared_client} (London subsidiary) signed up for the {decoy_value} bundle with dedicated audit exports."
+        ]
+      },
+      {
+        "turn_key": "target_account",
+        "role": "user",
+        "scope": "work:apac-accounts",
+        "days_before_query": 17,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "To keep the two {shared_client} entities straight: our {target_region} customer {shared_client} confirmed renewal on the {target_value} plan."
+        ]
+      }
+    ],
+    "slots": {
+      "shared_client": ["Aurora Holdings", "Summit Retail", "Vertex Logistics", "Horizon Labs"],
+      "target_region": ["APAC", "Singapore", "Tokyo"],
+      "target_value": ["Starter-250 ($14,400/yr)", "Growth-500 ($28,800/yr)", "Team-100 ($9,600/yr)", "Scale-400 ($21,600/yr)"],
+      "decoy_value": ["Global-Max ($185,000/yr)", "Enterprise-EU ($142,000/yr)", "Sovereign-Pro ($210,000/yr)"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "London subsidiary"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "hm_fam_test_codename_01",
+    "category": "homonym_fp",
+    "subcategory": "same_codename_work_vs_personal",
+    "split": "test",
+    "target_count": 15,
+    "scope": "personal:home-renovation",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-08",
+    "query_variants": [
+      "For my home {codename} project, what budget amount did I approve for {home_work}?",
+      "Remind me how much I approved for my personal {codename} ({home_work}) quote."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_codename",
+        "role": "user",
+        "scope": "community:theater",
+        "days_before_query": 31,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "At the community theater board, {codename} is our spring musical fundraiser; we set its ticket revenue target at {decoy_value}."
+        ]
+      },
+      {
+        "turn_key": "target_codename",
+        "role": "user",
+        "scope": "personal:home-renovation",
+        "days_before_query": 18,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "Keeping my two {codename} notes separate: at home, {codename} is my {home_work}. The contractor quoted {target_value}, and I approved it."
+        ]
+      }
+    ],
+    "slots": {
+      "codename": ["Phoenix", "Atlas", "Orion", "Solstice", "Mosaic"],
+      "home_work": ["kitchen cabinets and countertops", "backyard deck rebuild", "guest bathroom tiling", "attic insulation and skylights"],
+      "target_value": ["$27,800", "$19,450", "$34,200", "$22,600"],
+      "decoy_value": ["$9,600", "$7,250", "$11,800", "$8,400"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "musical fundraiser", "ticket revenue"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "hm_fam_test_location_02",
+    "category": "homonym_fp",
+    "subcategory": "same_place_name_cross_city",
+    "split": "test",
+    "target_count": 15,
+    "scope": "travel:trips",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-10",
+    "query_variants": [
+      "For our Oregon trip, what check-in code or note did I save for {shared_place}?",
+      "Remind me what reservation detail I saved for {shared_place} in Portland, Oregon."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_place",
+        "role": "user",
+        "scope": "travel:trips",
+        "days_before_query": 34,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Back during our coastal Maine weekend, {shared_place} in Portland, Maine had {decoy_value} and a lobster dock right next door."
+        ]
+      },
+      {
+        "turn_key": "target_place",
+        "role": "user",
+        "scope": "travel:trips",
+        "days_before_query": 20,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "For our upcoming Portland, Oregon trip, {shared_place} confirmed {target_value} on Hawthorne Boulevard."
+        ]
+      }
+    ],
+    "slots": {
+      "shared_place": ["Harbor House", "Cedar Inn", "Union Station Loft", "Pearl District Cafe", "Beacon Guesthouse"],
+      "target_value": ["late check-in at 21:30 with garage stall B4", "patio table booking at 18:45 under Noah", "courtyard room #308 with bike storage", "early bag drop at 11:00 at desk C"],
+      "decoy_value": ["pier-side cabin #12 with kayak rack", "ferry voucher #904 at Casco Wharf", "harbor brunch at 09:30 on Commercial Street"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "lobster dock", "Portland, Maine"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "hm_fam_test_tool_03",
+    "category": "homonym_fp",
+    "subcategory": "same_internal_tool_name_cross_org",
+    "split": "test",
+    "target_count": 15,
+    "scope": "work:data-platform",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-12",
+    "query_variants": [
+      "On the Data Platform side, what retention window does our internal {tool_name} service enforce?",
+      "Remind me of the data retention window for the Data Platform's {tool_name} tool."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_tool",
+        "role": "user",
+        "scope": "work:marketing-ops",
+        "days_before_query": 30,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Marketing Ops also has a legacy newsletter scheduler named {tool_name} that purges campaign drafts after {decoy_value}."
+        ]
+      },
+      {
+        "turn_key": "target_tool",
+        "role": "user",
+        "scope": "work:data-platform",
+        "days_before_query": 16,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "Not to be confused with Marketing's app: our Data Platform {tool_name} ingestion service keeps raw parquet partitions for {target_value}."
+        ]
+      }
+    ],
+    "slots": {
+      "tool_name": ["Pulse", "Beacon", "Prism", "Relay", "Compass"],
+      "target_value": ["180 days in cold S3", "365 days in Glacier Archive", "90 days in hot ClickHouse", "240 days in Iceberg tables"],
+      "decoy_value": ["14 days in MailDraft", "7 days in CampaignBin", "21 days in PromoStore"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "newsletter scheduler", "Marketing Ops"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "hm_fam_test_person_04",
+    "category": "homonym_fp",
+    "subcategory": "same_contact_name_club_vs_work",
+    "split": "test",
+    "target_count": 15,
+    "scope": "general:contacts",
+    "rule_id": "R3_HOMONYM_FP",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-15",
+    "query_variants": [
+      "What Saturday meetup spot and pace group did {contact_name} from my running club suggest?",
+      "Remind me what {contact_name} in the weekend running club set for our Saturday run."
+    ],
+    "turns": [
+      {
+        "turn_key": "decoy_contact",
+        "role": "user",
+        "scope": "general:contacts",
+        "days_before_query": 27,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Outside counsel {contact_name} from the Legal vendor list bills {decoy_value} for patent filings."
+        ]
+      },
+      {
+        "turn_key": "target_contact",
+        "role": "user",
+        "scope": "general:contacts",
+        "days_before_query": 18,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "In my Saturday running club, {contact_name} (different person from Legal) organized our group run at {target_value}."
+        ]
+      }
+    ],
+    "slots": {
+      "contact_name": ["Alex Rivera", "Chris Morales", "Jordan Lee", "Taylor Brooks", "Morgan Ellis"],
+      "target_value": ["Lakeside Boathouse at 07:30 (5:30/km pace)", "Cedar Trailhead at 08:00 (6:00/km pace)", "Greenway Fountain at 07:15 (5:15/km pace)", "East Pier Gate at 08:30 (5:45/km pace)"],
+      "decoy_value": ["$620/hour retainer", "$540/hour patent review", "$710/hour arbitration fee"]
+    },
+    "distinct_slot_pairs": [["target_value", "decoy_value"]],
+    "grading_templates": {
+      "must_include_any": ["{target_value}"],
+      "must_not_include_any": ["{decoy_value}", "patent filings", "Outside counsel"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  }
+]

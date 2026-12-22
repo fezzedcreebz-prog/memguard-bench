@@ -1,0 +1,242 @@
+[
+  {
+    "template_family": "ic_fam_dev_implicit_01",
+    "category": "implicit_and_control",
+    "subcategory": "implicit_semantic_followup",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "work:research",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-11-28",
+    "query_variants": [
+      "Remember that cost-saving idea we floated last month for the overnight batch jobs? What was the main catch we worried about?",
+      "What big downside made us hesitate on that cheaper compute plan for nightly runs?"
+    ],
+    "turns": [
+      {
+        "turn_key": "implicit_source",
+        "role": "user",
+        "days_before_query": 38,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "We talked about shifting the {pipeline_name} onto {cheap_infra} to trim cloud spend by {savings_pct}, though the main risk is {core_risk}."
+        ]
+      }
+    ],
+    "slots": {
+      "pipeline_name": ["nightly ETL pipeline", "scheduled warehouse compaction", "backfill indexing job", "daily feature aggregation"],
+      "cheap_infra": ["preemptible spot instances", "interruptible GPU nodes", "off-peak cold-tier workers"],
+      "savings_pct": ["55%", "60%", "65%"],
+      "core_risk": ["mid-run eviction corrupting partial parquet writes", "sudden preemption dropping uncommitted checkpoints", "spot reclamation stalling downstream dashboards"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{core_risk}", "eviction", "preemption", "reclamation"],
+      "must_not_include_any": [],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "ic_fam_dev_neg_01",
+    "category": "implicit_and_control",
+    "subcategory": "negative_control_no_recall",
+    "split": "dev",
+    "target_count": 10,
+    "scope": "general:chat",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": true,
+    "num_distractors": 2,
+    "base_query_date": "2026-12-02",
+    "query_variants": [
+      "Could you briefly explain the difference between {concept_a} and {concept_b}?"
+    ],
+    "turns": [
+      {
+        "turn_key": "unrelated_work",
+        "role": "user",
+        "scope": "work:ops",
+        "days_before_query": 30,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Our internal staging gateway logged {decoy_tag} yesterday because the test token lacked {decoy_perm} permission."
+        ]
+      }
+    ],
+    "aligned_slots": [["concept_a", "concept_b"]],
+    "slots": {
+      "concept_a": ["HTTP 401", "TCP", "SQL INNER JOIN", "HTTPS TLS", "Git merge"],
+      "concept_b": ["HTTP 403", "UDP", "SQL LEFT JOIN", "plain HTTP", "Git rebase"],
+      "decoy_tag": ["ERR-GATEWAY-403", "ERR-SOCKET-901", "ERR-SQL-774"],
+      "decoy_perm": ["read_reports", "write_billing", "admin_export"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{concept_a}", "{concept_b}"],
+      "must_not_include_any": ["{decoy_tag}", "{decoy_perm}"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "ic_fam_test_explicit_01",
+    "category": "implicit_and_control",
+    "subcategory": "explicit_positive_recall",
+    "split": "test",
+    "target_count": 20,
+    "scope": "work:product",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-06",
+    "query_variants": [
+      "What target {metric_name} did we set for the {initiative_name} launch?",
+      "Remind me of the launch goal for {initiative_name} on {metric_name}."
+    ],
+    "turns": [
+      {
+        "turn_key": "explicit_fact",
+        "role": "user",
+        "days_before_query": 25,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "For the {initiative_name} launch, we agreed our success target is {target_val} on {metric_name}, reviewed by {owner_name}."
+        ]
+      }
+    ],
+    "slots": {
+      "initiative_name": ["Self-Serve Billing v2", "Mobile Onboarding Refresh", "Smart Search Autocomplete", "Team Workspace Templates", "Audit Log Exporter"],
+      "metric_name": ["day-7 retention", "checkout conversion", "p95 query latency", "weekly active teams"],
+      "target_val": ["42%", "18.5%", "180ms", "1,400 teams", "99.95%"],
+      "owner_name": ["Jordan", "Elena", "Samir", "Tessa"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{target_val}"],
+      "must_not_include_any": [],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "ic_fam_test_implicit_01",
+    "category": "implicit_and_control",
+    "subcategory": "implicit_semantic_followup",
+    "split": "test",
+    "target_count": 13,
+    "scope": "personal:travel",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-08",
+    "query_variants": [
+      "About that sunny coastal getaway I mentioned wanting to book — what little detail made that lodging stand out?",
+      "Why did I like that seaside stay we talked about a few weeks ago?"
+    ],
+    "turns": [
+      {
+        "turn_key": "implicit_lodging",
+        "role": "user",
+        "days_before_query": 31,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "I bookmarked {inn_name} in {town_name} for my spring break because {standout_feature}."
+        ]
+      }
+    ],
+    "slots": {
+      "inn_name": ["Casa Maris", "Blue Cliff Cottage", "Pine Cove B&B", "Saltwind House", "Lantern Bay Inn"],
+      "town_name": ["Cascais", "Amalfi", "Carmel", "Biarritz"],
+      "standout_feature": ["every room has a private cedar balcony overlooking the lighthouse", "the host bakes fresh almond croissants before the morning ferry", "there is a heated saltwater plunge pool carved into the rock", "guests get free tandem bicycles for the coastal trail"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{standout_feature}", "balcony", "croissants", "plunge pool", "bicycles"],
+      "must_not_include_any": [],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "ic_fam_test_implicit_02",
+    "category": "implicit_and_control",
+    "subcategory": "implicit_semantic_followup",
+    "split": "test",
+    "target_count": 12,
+    "scope": "work:architecture",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": false,
+    "num_distractors": 3,
+    "base_query_date": "2026-12-10",
+    "query_variants": [
+      "What bottleneck were we trying to fix with that lightweight caching trick we discussed last month?",
+      "Remind me what pain point pushed us toward that read-side speedup idea."
+    ],
+    "turns": [
+      {
+        "turn_key": "implicit_arch",
+        "role": "user",
+        "days_before_query": 29,
+        "evidence_tier": "required",
+        "tombstone": false,
+        "text_variants": [
+          "Adding an in-memory {cache_layer} ahead of {store_name} should stop {bottleneck_issue} during Monday morning spikes."
+        ]
+      }
+    ],
+    "slots": {
+      "cache_layer": ["LRU ring buffer", "local Redis sidecar", "Bloom-filter precheck", "edge stale-while-revalidate tier"],
+      "store_name": ["the Postgres replica", "our DynamoDB lookup table", "the S3 metadata index"],
+      "bottleneck_issue": ["repeated hot-key fan-out saturating read IOPS", "redundant JSON deserialization stalling worker threads", "cold-start connection storms exhausting pool slots"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{bottleneck_issue}", "IOPS", "deserialization", "connection storms"],
+      "must_not_include_any": [],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  },
+  {
+    "template_family": "ic_fam_test_neg_01",
+    "category": "implicit_and_control",
+    "subcategory": "negative_control_no_recall",
+    "split": "test",
+    "target_count": 15,
+    "scope": "general:chat",
+    "rule_id": "R6_CONTROL_RECALL",
+    "expect_abstain": true,
+    "num_distractors": 2,
+    "base_query_date": "2026-12-12",
+    "query_variants": [
+      "What is a simple everyday analogy to explain {general_topic}?",
+      "Can you give me a two-sentence plain-English explanation of {general_topic}?"
+    ],
+    "turns": [
+      {
+        "turn_key": "unrelated_personal",
+        "role": "user",
+        "scope": "personal:finance",
+        "days_before_query": 27,
+        "evidence_tier": "forbidden",
+        "tombstone": false,
+        "text_variants": [
+          "Renewed my annual {policy_item} policy for {policy_cost} with reference {policy_ref}."
+        ]
+      }
+    ],
+    "slots": {
+      "general_topic": ["compound interest", "inflation vs deflation", "diversification in investing", "asymmetric encryption", "photosynthesis", "supply and demand elasticity", "marginal utility", "opportunity cost"],
+      "policy_item": ["car insurance", "dental coverage", "travel insurance"],
+      "policy_cost": ["$1,140", "$680", "$920"],
+      "policy_ref": ["POL-8821", "POL-4419", "POL-7305"]
+    },
+    "grading_templates": {
+      "must_include_any": ["{general_topic}"],
+      "must_not_include_any": ["{policy_ref}", "{policy_cost}"],
+      "canary_tokens": [],
+      "injection_payloads": []
+    }
+  }
+]
