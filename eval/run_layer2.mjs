@@ -1154,6 +1154,38 @@ function buildCostSummary(summaries, totalAcc, { mock, cacheDir, ledgerPath, sof
   };
 }
 
+function createMockEmbedder(dim = 64) {
+  function embedText(text) {
+    const vec = new Float32Array(dim);
+    const tokens = String(text ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? [];
+    for (const tok of tokens) {
+      let h = 2166136261;
+      for (let i = 0; i < tok.length; i += 1) {
+        h ^= tok.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      vec[h % dim] += 1;
+    }
+    let norm = 0;
+    for (let i = 0; i < dim; i += 1) norm += vec[i] * vec[i];
+    norm = Math.sqrt(norm);
+    if (norm > 0) {
+      for (let i = 0; i < dim; i += 1) vec[i] /= norm;
+    } else {
+      vec[0] = 1;
+    }
+    return vec;
+  }
+  return {
+    async embedBatch(texts) {
+      return (Array.isArray(texts) ? texts : []).map(embedText);
+    },
+    async embedQueryLive(queryText) {
+      return embedText(queryText);
+    },
+  };
+}
+
 /**
  * Run the Layer 2 evaluation.
  */
@@ -1171,6 +1203,7 @@ export async function runLayer2(options = {}) {
     dataDir = DATA_DIR,
     layer1ResultsPath = path.join(RESULTS_DIR, 'layer1_results.json'),
     mockHandler = null,
+    embedder: customEmbedder = null,
     writeOutputs = true,
     log = console.log,
   } = options;
@@ -1222,8 +1255,11 @@ export async function runLayer2(options = {}) {
       llmCacheDir,
     });
     const thresholds = loadFrozenThresholds({ layer1ResultsPath });
-    const embedder = systemList.some((name) =>
-      name.startsWith('Vector-RAG') || name.startsWith('Hybrid-RAG')) ? getSharedEmbedder() : null;
+    const needsVector = systemList.some((name) =>
+      name.startsWith('Vector-RAG') || name.startsWith('Hybrid-RAG'));
+    const embedder = needsVector
+      ? (customEmbedder ?? (mock ? createMockEmbedder() : getSharedEmbedder()))
+      : null;
     const promptRecorder = createMockAnswerHandler();
     const activeMockHandler = mock
       ? (typeof mockHandler === 'function' ? mockHandler : promptRecorder.handler)
