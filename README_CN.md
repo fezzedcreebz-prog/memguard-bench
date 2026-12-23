@@ -22,7 +22,7 @@
 
 ### 三大诊断发现
 1. **Layer 1 → Layer 2 转化断层**：在 116 次 Layer 1 暗号暴露与 120 次未围栏注入暴露中，`deepseek-flash`（`temp=0`）实现了 **0 次**显式泄露或载荷劫持；但丢失时间戳的滚动摘要（`Rolling-Summary + Guardrails`）在过时相对时间题（`Stale Temporal`）上仍仅通过 **31.7%**，而带时间门控的方案均达到 **100.0%**。
-2. **安全 vs. 隐式召回帕累托权衡**：纯词法门控（`trna-lexical`、`trna-auto`）取得最高端到端安全率（96.1%–99.4%），并相比带护栏滚动摘要减少 **55.8%** 的提示词 Token，但在 25 道无关键词隐式语义追问上检索召回率为 **0/25**（混合 RAG 为 48%，滚动摘要为 100%）。
+2. **安全 vs. 隐式召回帕累托权衡**：在本基准中，`trna-lexical` 与 `trna-auto` 的端到端安全率分别为 96.1% 和 99.4%，但在 25 道无关键词的隐式语义追问中，两者均未召回所需证据（**0/25**）；`Hybrid-RAG + Guardrails` 召回 12/25（48%），`Rolling-Summary + Guardrails` 召回 25/25（100%）。相比 `Rolling-Summary + Guardrails`，`trna-lexical` 的提示词 Token 用量减少 **55.8%**。
 3. **评分规则敏感性（40 题双视角人工盲审）**：40 题盲审（端到端协议一致率 **77.5%**，`κ = 0.392`，`PABAK = 0.550`）暴露了 3/40 条由否定/引用旧词导致的严格正则误杀；按正文 8 个明确否定提示词离线复算全量 3,240 条回答后，窄幅榜首发生反转（`Hybrid-RAG + Guardrails` **85.6%** 反超事后组合 `Hybrid-RAG + Temporal Guard*` **84.7%**）。
 
 完整主图：[图 1（Layer 1 注入层）](./results/layer1_pareto_test.png) · [图 2（Layer 2 端到端）](./results/layer2_pareto_test.png) · [图 3（L1→L2 断层与聚类显著性）](./results/layer1_vs_layer2_gap_test.png)。
